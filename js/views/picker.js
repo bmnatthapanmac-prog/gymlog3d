@@ -85,7 +85,7 @@ function guessMotion(eq, primary) {
   return best && score > 0 ? best.motion : 'stand';
 }
 
-function resizeImage(file, max = 800) {
+export function resizeImage(file, max = 800) {
   return new Promise((res, rej) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {

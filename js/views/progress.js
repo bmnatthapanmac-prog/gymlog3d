@@ -2,7 +2,9 @@ import { S, finished, weekSessions, last7, mondayOf, addDays, today, thDate, mus
 import { GROUPS } from '../../data/exercises.js';
 import { h, icon, $ } from '../ui.js';
 import { lineChart, radar, calendar, bars } from '../charts.js';
-import { bodySheet } from './today.js';
+import { bodySheet } from './measure.js';
+import { navyBF } from '../nutrition.js';
+import { getProgressPhoto } from '../store.js';
 
 const GROUP_TARGET = { chest: 10, back: 14, shoulders: 12, arms: 12, legs: 18, core: 6 };
 
@@ -16,6 +18,13 @@ export function renderProgress(root) {
   const bw = S.body.filter((b) => b.weight).slice(-30).map((b) => ({ x: thDate(b.date), y: +b.weight }));
   const waist = S.body.filter((b) => b.waist).slice(-30).map((b) => ({ x: thDate(b.date), y: +b.waist }));
   const firstW = S.body.find((b) => b.weight), a7 = avg7('weight');
+  const ser = (k) => S.body.filter((b) => b[k]).slice(-30).map((b) => ({ x: thDate(b.date), y: +b[k] }));
+  const bfIn = ser('bf'), smm = ser('smm');
+  let lastNeck = null;
+  const bfTape = []; for (const b of S.body) { if (b.neck) lastNeck = +b.neck; if (b.waist && lastNeck) { const v = navyBF(+b.waist, lastNeck, +S.settings.height); if (v) bfTape.push({ x: thDate(b.date), y: v }); } }
+  const tape = ['chest', 'arm', 'thigh'].map((k) => [k, ser(k)]).filter(([, v]) => v.length);
+  const TAPE_TH = { chest: 'อก', arm: 'ต้นแขน', thigh: 'ต้นขา' };
+  const photos = S.body.filter((b) => b.photo);
 
   // best e1RM per exercise
   const best = {};
@@ -43,6 +52,19 @@ export function renderProgress(root) {
       <p class="mute small">ลดไขมันที่ดี ≈ 0.5–0.75% ของน้ำหนักตัวต่อสัปดาห์ · ถ้าน้ำหนักลดแต่แรงตกทุกท่า = ลดเร็วเกิน</p>
     </section>
 
+    <section class="card"><div class="row between"><h3>องค์ประกอบร่างกาย</h3><button class="btn mini ghost" id="addbc">${icon('plus', 'inline')} วัด</button></div>
+      ${bfIn.length ? `<h4>% ไขมัน (InBody)</h4>${lineChart(bfIn, { unit: '%', color: 'var(--warn)', h: 120 })}` : ''}
+      ${bfTape.length ? `<h4>% ไขมัน (ประมาณจากสายวัด)</h4>${lineChart(bfTape, { unit: '%', color: 'var(--warn)', h: 120 })}` : ''}
+      ${smm.length ? `<h4>มวลกล้ามเนื้อ SMM (kg)</h4>${lineChart(smm, { unit: 'kg', color: 'var(--good)', h: 120 })}` : ''}
+      ${tape.map(([k, v]) => `<h4>${TAPE_TH[k]} (ซม.)</h4>${lineChart(v, { unit: 'cm', color: 'var(--blue)', h: 100 })}`).join('')}
+      ${!bfIn.length && !bfTape.length && !smm.length && !tape.length ? '<p class="mute small">ยังไม่มีข้อมูล — วัดด้วยสายวัด (เอว + คอ + ส่วนสูง → ประมาณ % ไขมัน) หรือกรอกผล InBody</p>' : ''}
+    </section>
+
+    <section class="card"><div class="row between"><h3>รูป progress</h3><button class="btn mini ghost" id="addph">${icon('plus', 'inline')} รูป</button></div>
+      ${photos.length ? `<div class="pcmp">${[photos[0], ...(photos.length > 1 ? [photos[photos.length - 1]] : [])].map((b) => `<figure><span class="pph" data-pp="${b.date}"></span><figcaption class="mute tiny">${thDate(b.date, true)}</figcaption></figure>`).join('')}</div>
+        <p class="mute tiny">ซ้าย = รูปแรก · ขวา = ล่าสุด · ทั้งหมด ${photos.length} รูป</p>` : '<p class="mute small">ถ่ายหน้า/ข้าง/หลัง เดือนละครั้ง ที่เดิม แสงเดิม — เห็นความต่างชัดกว่าตัวเลข</p>'}
+    </section>
+
     <section class="card"><h3>สมดุลกล้าม 7 วันล่าสุด</h3><div class="center">${radar(axes)}</div><div class="mute tiny">เส้นประ = เป้า (เซ็ต/สัปดาห์) · กล้ามรองนับครึ่งเซ็ต</div></section>
     <section class="card"><h3>Volume รายสัปดาห์ (ตัน)</h3>${bars(vol, { fmt: (v) => v.toFixed(1) })}</section>
 
@@ -53,7 +75,10 @@ export function renderProgress(root) {
 
     <section class="card"><h3>ประวัติทั้งหมด</h3>${all.length ? `<div class="list">${all.slice().reverse().map((s) => `<a class="li" href="#/session/${s.id}"><span class="dotc" style="--c:${(program(s.programId).days.find((d) => d.id === s.dayId) || {}).color || '#888'}"></span><span class="grow"><b>${h(s.dayName)}</b><span class="mute small"> · ${thDate(s.date, true)}${s.imported ? ' · นำเข้า' : ''}</span></span><span class="mute small">${s.summary ? s.summary.sets + ' เซ็ต' : ''} ›</span></a>`).join('')}</div>` : '<div class="empty">ยังไม่มี</div>'}</section>
   </div>`;
-  $('#addbw', root).onclick = bodySheet;
+  $('#addbw', root).onclick = () => bodySheet();
+  $('#addbc', root).onclick = () => bodySheet({ tab: 'tape' });
+  $('#addph', root).onclick = () => bodySheet({ tab: 'photo' });
+  root.querySelectorAll('[data-pp]').forEach((el) => getProgressPhoto(el.dataset.pp).then((src) => { if (src) el.innerHTML = `<img src="${src}" alt="">`; }));
 }
 
 export function renderExStats(root, id) {

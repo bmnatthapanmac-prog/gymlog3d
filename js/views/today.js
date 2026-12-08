@@ -4,6 +4,8 @@ import { h, icon, sheet, toast, $, $$ } from '../ui.js';
 import { ring } from '../charts.js';
 import { GROUPS } from '../../data/exercises.js';
 import { groupsOf } from './workout.js';
+import { bodySheet } from './measure.js';
+import { foodCard } from './food.js';
 import { keepAwake, unlockAudio } from '../timer.js';
 
 export function estMinutes(day, week) {
@@ -87,6 +89,8 @@ export function renderToday(root) {
         <button class="stat" id="bw"><b>${bw ? bw.toFixed(1) : '—'}</b><span>น้ำหนัก (เฉลี่ย 7 วัน) ${icon('plus', 'inline')}</span></button>
       </div>
 
+      ${foodCard()}
+
       <section class="card">
         <h3>${h(block.name)}</h3>
         <p><b>โฟกัส:</b> ${h(block.focus)}</p>
@@ -141,23 +145,4 @@ function readiness(dayId, free = false) {
   });
 }
 
-export function bodySheet() {
-  const last = S.body[S.body.length - 1] || {};
-  sheet(`<h3>บันทึกร่างกาย</h3><p class="mute small">ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกิน — ตัวเลขรายวันแกว่ง ±1 kg เป็นปกติ ให้ดูค่าเฉลี่ย 7 วัน</p>
-    <div class="grid2">
-      <label class="field"><span>น้ำหนัก (kg)</span><input id="bw_w" type="number" inputmode="decimal" step="0.1" placeholder="${last.weight || ''}"></label>
-      <label class="field"><span>รอบเอว (ซม.)</span><input id="bw_waist" type="number" inputmode="decimal" step="0.5" placeholder="${last.waist || ''}"></label>
-    </div>
-    <label class="field"><span>วันที่</span><input id="bw_d" type="date" value="${today()}"></label>
-    <button class="btn big" id="bw_save">บันทึก</button>`, {
-    onOpen: (el, close) => {
-      el.querySelector('#bw_w').focus();
-      el.querySelector('#bw_save').onclick = async () => {
-        const w = parseFloat(el.querySelector('#bw_w').value), wa = parseFloat(el.querySelector('#bw_waist').value);
-        if (!w && !wa) return toast('ใส่อย่างน้อย 1 ค่า');
-        const e = { date: el.querySelector('#bw_d').value || today() }; if (w) e.weight = w; if (wa) e.waist = wa;
-        await logBody(e); close(); toast('บันทึกแล้ว');
-      };
-    },
-  });
-}
+export { bodySheet } from './measure.js';

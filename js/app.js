@@ -13,6 +13,7 @@ import { renderBody } from './views/body.js';
 import { renderProgress, renderExStats } from './views/progress.js';
 import { renderLibrary, renderExDetail } from './views/library.js';
 import { renderSettings, renderOnboard } from './views/settings.js';
+import { renderFood } from './views/food.js';
 
 const routes = [
   [/^#\/today$/, renderToday, 'today'],
@@ -25,6 +26,8 @@ const routes = [
   [/^#\/library$/, renderLibrary, 'library'],
   [/^#\/library\/(.+)$/, renderExDetail, 'library'],
   [/^#\/settings$/, renderSettings, 'today'],
+  [/^#\/food$/, renderFood, 'today'],
+  [/^#\/food\/(.+)$/, renderFood, 'today'],
   [/^#\/onboard$/, renderOnboard, 'none'],
 ];
 

@@ -242,3 +242,19 @@ table.sets { width: 100%; border-collapse: separate; border-spacing: 0 6px; marg
 .danger-t { color: var(--bad) !important; }
 .btn.wide { width: 100%; margin: 4px 0; }
 .eq-plate { color: #ffd60a; } .eq-kettlebell { color: #ff9f0a; }
+
+/* ---- v3: body + food ---- */
+.physbar { margin: 8px 16px 0; display: flex; align-items: center; gap: 8px; background: rgba(14, 16, 21, .7); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; }
+.physbar input { flex: 1; accent-color: var(--acc); }
+.stats3.flat .stat b { font-size: 20px; }
+.ringbox { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.row.around { justify-content: space-around; }
+.foodcard { text-decoration: none; }
+.li.food { align-items: center; }
+.qty { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.qty button { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); font: inherit; font-size: 16px; }
+.howto { margin: 8px 0; } .howto summary { cursor: pointer; color: var(--acc2); font-size: 13.5px; font-weight: 600; padding: 6px 0; }
+.pcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pcmp figure { margin: 0; }
+.pph img { display: block; width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+.seg.wide button.on { background: var(--acc); color: #141414; }
+[data-pane][hidden] { display: none; }

@@ -82,7 +82,7 @@ export class Rig {
 
   _muscle(node, name, x, y, z, sx, sy, sz) {
     const m = ellipsoid(sx, sy, sz, mat(this.style.muscle), 1);
-    m.position.set(x, y, z); m.userData.muscle = name; node.add(m);
+    m.position.set(x, y, z); m.userData.muscle = name; m.userData.base = m.scale.clone(); m.userData.pos = m.position.clone(); node.add(m);
     this.muscleMeshes.push({ mesh: m, name });
     return m;
   }
@@ -90,9 +90,9 @@ export class Rig {
   _build() {
     const D = DIM, B = this.bodyMat, R = this.root;
     // pelvis
-    const hips = ellipsoid(0.165, 0.1, 0.11, B); hips.position.y = -0.02; R.add(hips);
+    const hips = ellipsoid(0.165, 0.1, 0.11, B); hips.position.y = -0.02; R.add(hips); this.hips = hips; hips.userData.base = hips.scale.clone();
     this.spine = this._node(R, 0, D.spineY, 0, 'spine');
-    const abd = ellipsoid(0.135, 0.15, 0.095, B); abd.position.y = 0.12; this.spine.add(abd);
+    const abd = ellipsoid(0.135, 0.15, 0.095, B); abd.position.y = 0.12; this.spine.add(abd); this.belly = abd; abd.userData.base = abd.scale.clone();
     this.chest = this._node(this.spine, 0, D.chestY, 0, 'chest');
     const rib = ellipsoid(0.19, 0.17, 0.115, B); rib.position.y = 0.13; this.chest.add(rib);
     this.neck = this._node(this.chest, 0, D.neckY, 0, 'neck');
@@ -166,6 +166,23 @@ export class Rig {
       else if (secondary.includes(name)) { c = S.secondary; e = S.emissive * 0.4; }
       m.color.set(c); m.emissive.set(c); m.emissiveIntensity = e;
     }
+  }
+
+  // v3 physique: levels {muscle: Lv} make each muscle bigger; fat (%) softens the waist and hides the abs.
+  setPhysique({ levels = {}, fat = null } = {}) {
+    for (const { mesh, name } of this.muscleMeshes) {
+      const lv = Math.max(1, levels[name] || 1), g = 1 + Math.min(0.36, 0.04 * (lv - 1));
+      mesh.scale.copy(mesh.userData.base).multiplyScalar(g);
+      // grow outward from the bone rather than into it
+      const p = mesh.userData.pos; mesh.position.set(p.x * (1 + (g - 1) * 0.5), p.y, p.z * (1 + (g - 1) * 0.6));
+    }
+    const f = fat == null ? 16 : Math.max(6, Math.min(35, fat));
+    const soft = Math.max(0, f - 10) / 25;                      // 0 at 10% → 1 at 35%
+    this.belly.scale.copy(this.belly.userData.base); this.belly.scale.x *= 1 + soft * 0.35; this.belly.scale.z *= 1 + soft * 0.7;
+    this.hips.scale.copy(this.hips.userData.base); this.hips.scale.x *= 1 + soft * 0.15; this.hips.scale.z *= 1 + soft * 0.2;
+    const abs = this.muscleMeshes.find((m) => m.name === 'abs');
+    if (abs) { abs.mesh.scale.z *= Math.max(0.15, 1.15 - soft * 1.6); abs.mesh.visible = f < 24; }
+    for (const m of this.muscleMeshes) if (m.name === 'obliques') m.mesh.scale.z *= Math.max(0.4, 1.1 - soft);
   }
 
   // heat: {muscle: 0..1} — used by the body map

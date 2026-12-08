@@ -1,6 +1,7 @@
 import { allExercises } from '../store.js';
 import { S, PROGRAMS, program, saveSettings, currentWeek, today, mondayOf, finished, resetAll, thDate, logBody } from '../store.js';
 import { h, icon, confirmBox, toast, mountViewer, $, $$ } from '../ui.js';
+import { GOALS, ACTIVITY, targets } from '../nutrition.js';
 import { doBackup, pickImport, findOldAppData, importOldApp, exportCustomEx } from '../backup.js';
 
 export function renderSettings(root) {
@@ -30,6 +31,16 @@ export function renderSettings(root) {
       </div>
     </section>
 
+    <section class="card"><h3>ร่างกาย + อาหาร</h3>
+      <div class="grid2">
+        <label class="field"><span>ส่วนสูง (ซม.)</span><input type="number" id="ht2" value="${st.height || ''}"></label>
+        <label class="field"><span>อายุ</span><input type="number" id="age" value="${st.age || ''}" placeholder="26"></label>
+      </div>
+      <label class="field"><span>เป้าหมาย</span><select id="goal">${Object.entries(GOALS).map(([k, g]) => `<option value="${k}" ${(st.goal || 'cut') === k ? 'selected' : ''}>${g.th} — ${g.note}</option>`).join('')}</select></label>
+      <label class="field"><span>กิจกรรมต่อสัปดาห์</span><select id="act">${Object.entries(ACTIVITY).map(([k, t]) => `<option value="${k}" ${+(st.activity || 1.55) === +k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      ${(() => { const t = targets(); return t ? `<p class="small">เป้าตอนนี้: <b>${t.kcal}</b> kcal · โปรตีน <b>${t.protein}</b> ก./วัน${st.kcalAdjust ? ` <span class="mute">(ปรับรายสัปดาห์ ${st.kcalAdjust > 0 ? '+' : ''}${st.kcalAdjust})</span> <button class="lnk" id="kreset">รีเซ็ต</button>` : ''}</p>` : '<p class="mute small">บันทึกน้ำหนักก่อน แล้วเป้าจะขึ้นที่นี่</p>'; })()}
+    </section>
+
     <section class="card"><h3>สำรองข้อมูล</h3>
       <p class="mute small">ข้อมูลเก็บในเครื่องนี้ (IndexedDB${S.persisted ? ' · ระบบล็อกไม่ให้ลบอัตโนมัติแล้ว ✓' : ''}) · ${finished().length} ครั้งการซ้อม · ${S.body.length} บันทึกร่างกาย<br>
       สำรองล่าสุด: ${lastBk ? thDate(lastBk.toISOString().slice(0, 10)) : 'ยังไม่เคย'}</p>
@@ -47,7 +58,7 @@ export function renderSettings(root) {
     <section class="card"><h3>ติดตั้งบน iPhone</h3><ol class="cues ol"><li>เปิดลิงก์แอปใน <b>Safari</b></li><li>แตะปุ่มแชร์ ${icon('share', 'inline')}</li><li>เลือก “เพิ่มไปยังหน้าจอโฮม”</li><li>เปิดจากไอคอนบนหน้าจอเสมอ — ใช้ออฟไลน์ในยิมได้</li></ol></section>
 
     <section class="card"><h3>อันตราย</h3><button class="btn ghost danger" id="reset">ลบข้อมูลทั้งหมด</button></section>
-    <p class="mute tiny center">GymLog 3D · v2.0</p>
+    <p class="mute tiny center">GymLog 3D · v3.0</p>
   </div>`;
 
   $$('.prog', root).forEach((b) => (b.onclick = async () => {
@@ -62,6 +73,11 @@ export function renderSettings(root) {
   $('#snd', root).onchange = (e) => saveSettings({ sound: e.target.checked });
   $('#bar', root).onchange = (e) => saveSettings({ barKg: +e.target.value || 20 });
   $('#ht', root).onchange = (e) => saveSettings({ height: +e.target.value || null });
+  $('#ht2', root).onchange = async (e) => { await saveSettings({ height: +e.target.value || null }); renderSettings(root); };
+  $('#age', root).onchange = async (e) => { await saveSettings({ age: +e.target.value || null }); renderSettings(root); };
+  $('#goal', root).onchange = async (e) => { await saveSettings({ goal: e.target.value, kcalAdjust: 0 }); renderSettings(root); };
+  $('#act', root).onchange = async (e) => { await saveSettings({ activity: +e.target.value }); renderSettings(root); };
+  const kr = $('#kreset', root); if (kr) kr.onclick = async () => { await saveSettings({ kcalAdjust: 0 }); renderSettings(root); };
   $('#sty', root).onclick = async (e) => {
     const b = e.target.closest('[data-st]'); if (!b) return;
     const { getViewer } = await import('../ui.js'); (await getViewer()).setStyle(b.dataset.st);

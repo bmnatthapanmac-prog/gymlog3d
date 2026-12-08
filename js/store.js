@@ -12,6 +12,7 @@ const DEFAULTS = {
   bodyweight: null, height: null, lastBackup: null, onboarded: false, barKg: 20,
   plates: [25, 20, 15, 10, 5, 2.5, 1.25], subs: {}, weeklyTarget: 5, stepsGoal: 9000,
   customEx: [],   // ท่าที่ผู้ใช้สร้างเอง (v2)
+  age: null, goal: 'cut', activity: 1.55, kcalAdjust: 0, customFoods: [],   // v3 body + food
 };
 
 export const S = { settings: { ...DEFAULTS }, sessions: [], body: [], active: null };
@@ -280,7 +281,17 @@ export function avg7(key, until = today()) {
 export function exportData() {
   return { app: 'gymlog3d', v: 2, exportedAt: new Date().toISOString(), settings: S.settings, sessions: S.sessions, body: S.body, active: S.active };
 }
-export async function exportDataFull() { return { ...exportData(), photos: await allPhotos() }; }
+export async function exportDataFull() { return { ...exportData(), photos: await allPhotos(), pphotos: await allProgressPhotos() }; }
+
+// ---------- progress photos (v3): kv 'pphoto:<date>', body entry gets photo: true
+export const getProgressPhoto = (date) => db.get('pphoto:' + date);
+export async function setProgressPhoto(date, src) { await db.set('pphoto:' + date, src); await logBody({ date, photo: true }); }
+export async function delProgressPhoto(date) { await db.del('pphoto:' + date); await logBody({ date, photo: false }); }
+export async function allProgressPhotos() {
+  const out = {};
+  for (const b of S.body) if (b.photo) { const p = await getProgressPhoto(b.date); if (p) out[b.date] = p; }
+  return out;
+}
 
 function mapOldName(name) {
   const n = (name || '').toLowerCase();
@@ -300,6 +311,7 @@ export async function importData(data) {
     const add = ((settings && settings.customEx) || []).filter((x) => !mine.has(x.id));
     for (const [id, ph] of Object.entries(data.photos || {})) if (add.some((x) => x.id === id)) await db.set('photo:' + id, ph);
     if (add.length) await saveSettings({ customEx: [...(S.settings.customEx || []), ...add] });
+    for (const [d, ph] of Object.entries(data.pphotos || {})) if (!(await db.get('pphoto:' + d))) await db.set('pphoto:' + d, ph);
   }
   else if (data && Array.isArray(data.sessions)) {
     kind = 'football-log';
@@ -324,7 +336,10 @@ export async function importData(data) {
   await db.bulk('sessions', fresh); S.sessions.push(...fresh);
   S.sessions.sort((a, b) => (a.date + a.startedAt < b.date + b.startedAt ? -1 : 1));
   const bodyNew = body.filter((b) => !S.body.some((x) => x.date === b.date));
-  await db.bulk('body', bodyNew); S.body.push(...bodyNew); S.body.sort((a, b) => (a.date < b.date ? -1 : 1));
+  // same date on both sides: keep this phone's values, fill in fields it doesn't have (e.g. food from the backup)
+  const merged = [];
+  for (const b of body) { const i = S.body.findIndex((x) => x.date === b.date); if (i >= 0) { const m = { ...b, ...S.body[i] }; if (JSON.stringify(m) !== JSON.stringify(S.body[i])) { S.body[i] = m; merged.push(m); } } }
+  await db.bulk('body', [...bodyNew, ...merged]); S.body.push(...bodyNew); S.body.sort((a, b) => (a.date < b.date ? -1 : 1));
   if (settings && !S.settings.onboarded) await saveSettings({ ...settings, customEx: S.settings.customEx });
   emit();
   return { kind, sessions: fresh.length, body: bodyNew.length };

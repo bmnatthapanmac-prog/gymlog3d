@@ -266,6 +266,7 @@ export function createViewer(container, opts = {}) {
     setStyle: (s) => rig.setStyle(s),
     setHighlight: (p, s) => rig.setHighlight(p, s),
     setHeat: (h) => rig.setHeat(h),
+    setPhysique: (p) => { rig.setPhysique(p); draw(0); },
     setSpeed: (s) => { speed = s; },
     setPlaying: (p) => { playing = p; },
     freeze: (b) => { frozen = b; draw(0); },
