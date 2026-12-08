@@ -1,27 +1,37 @@
 // Backup: share a JSON file (iOS share sheet → Files / Google Drive) or download it; import back.
-import { exportData, importData, saveSettings, today } from './store.js';
+import { exportDataFull, importData, saveSettings, today, S, allPhotos, userEx } from './store.js';
 import { toast } from './ui.js';
 
-export async function doBackup() {
-  const data = JSON.stringify(exportData());
-  const name = `gymlog3d-backup-${today()}.json`;
-  const file = new File([data], name, { type: 'application/json' });
+// Share a JSON file (iOS share sheet) or fall back to a download. Returns 'shared' | 'downloaded' | false.
+async function shareJson(obj, name, title) {
+  const file = new File([JSON.stringify(obj)], name, { type: 'application/json' });
   try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'GymLog 3D backup' });
-      await saveSettings({ lastBackup: Date.now() });
-      toast('สำรองแล้ว — เก็บไฟล์ไว้ใน Files หรือ Google Drive');
-      return true;
-    }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return 'shared'; }
   } catch (e) {
     if (e && e.name === 'AbortError') return false;
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  return 'downloaded';
+}
+
+export async function doBackup() {
+  const r = await shareJson(await exportDataFull(), `gymlog3d-backup-${today()}.json`, 'GymLog 3D backup');
+  if (!r) return false;
   await saveSettings({ lastBackup: Date.now() });
-  toast('ดาวน์โหลดไฟล์สำรองแล้ว');
+  toast(r === 'shared' ? 'สำรองแล้ว — เก็บไฟล์ไว้ใน Files หรือ Google Drive' : 'ดาวน์โหลดไฟล์สำรองแล้ว');
   return true;
+}
+
+// Only the user-made exercises (+ machine photos) — a small file to hand to Claude so they become built-in moves.
+export async function exportCustomEx() {
+  const list = (S.settings.customEx || []).map((u) => userEx(u.id));
+  if (!list.length) { toast('ยังไม่มีท่าที่สร้างเอง'); return false; }
+  const r = await shareJson({ app: 'gymlog3d', kind: 'customEx', exportedAt: new Date().toISOString(), exercises: list, photos: await allPhotos() },
+    `gymlog3d-my-exercises-${today()}.json`, 'GymLog 3D — ท่าที่สร้างเอง');
+  if (r) toast(r === 'shared' ? 'ส่งออกแล้ว — แนบไฟล์นี้ให้ Claude ได้เลย' : 'ดาวน์โหลดไฟล์แล้ว — แนบไฟล์นี้ให้ Claude ได้เลย');
+  return r;
 }
 
 // The old Football log app lives on the same origin (…github.io/gymlog/), so its data is readable here.

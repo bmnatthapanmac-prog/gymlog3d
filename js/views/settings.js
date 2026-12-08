@@ -1,6 +1,7 @@
+import { allExercises } from '../store.js';
 import { S, PROGRAMS, program, saveSettings, currentWeek, today, mondayOf, finished, resetAll, thDate, logBody } from '../store.js';
 import { h, icon, confirmBox, toast, mountViewer, $, $$ } from '../ui.js';
-import { doBackup, pickImport, findOldAppData, importOldApp } from '../backup.js';
+import { doBackup, pickImport, findOldAppData, importOldApp, exportCustomEx } from '../backup.js';
 
 export function renderSettings(root) {
   const p = program(), st = S.settings;
@@ -37,10 +38,16 @@ export function renderSettings(root) {
       <p class="mute tiny">นำเข้าได้ทั้งไฟล์สำรองของแอปนี้ และไฟล์ JSON จากแอป Football log ตัวเก่า (ข้อมูลไม่ซ้ำ ไม่ทับของเดิม)</p>
     </section>
 
+    <section class="card"><h3>ท่าที่สร้างเอง (${(st.customEx || []).length})</h3>
+      <p class="mute small">เจอเครื่องใหม่ที่ไม่มีในคลัง → สร้างท่าเอง + ถ่ายรูปเครื่อง แล้วกดส่งออกไฟล์นี้ให้ Claude ทำเป็นท่าถาวรพร้อมหุ่น 3D</p>
+      ${(st.customEx || []).length ? `<div class="list">${allExercises().filter((e) => e.user).map((e) => `<a class="li" href="#/library/${e.id}"><span class="grow"><b>${h(e.name)}</b>${e.hasPhoto ? ' <span class="mute small">📷</span>' : ''}</span>›</a>`).join('')}</div>` : ''}
+      <div class="row gap wrap"><button class="btn ghost" id="cxexp" ${(st.customEx || []).length ? '' : 'disabled'}>${icon('share', 'inline')} ส่งออกให้ Claude</button><a class="btn ghost" href="#/library">ไปคลังท่า</a></div>
+    </section>
+
     <section class="card"><h3>ติดตั้งบน iPhone</h3><ol class="cues ol"><li>เปิดลิงก์แอปใน <b>Safari</b></li><li>แตะปุ่มแชร์ ${icon('share', 'inline')}</li><li>เลือก “เพิ่มไปยังหน้าจอโฮม”</li><li>เปิดจากไอคอนบนหน้าจอเสมอ — ใช้ออฟไลน์ในยิมได้</li></ol></section>
 
     <section class="card"><h3>อันตราย</h3><button class="btn ghost danger" id="reset">ลบข้อมูลทั้งหมด</button></section>
-    <p class="mute tiny center">GymLog 3D · v1.0</p>
+    <p class="mute tiny center">GymLog 3D · v2.0</p>
   </div>`;
 
   $$('.prog', root).forEach((b) => (b.onclick = async () => {
@@ -61,6 +68,7 @@ export function renderSettings(root) {
     saveSettings({ style: b.dataset.st });
   };
   $('#bk', root).onclick = doBackup;
+  $('#cxexp', root).onclick = exportCustomEx;
   $('#imp', root).onclick = pickImport;
   findOldAppData().then((f) => { const el = $('#oldapp', root); if (!f || !el) return;
     el.innerHTML = `<div class="banner info small">พบข้อมูลแอป Football log ตัวเก่าในเครื่องนี้ <b>${f.sessions} ครั้ง</b> <button class="btn mini" id="oldimp">นำเข้า</button></div>`;

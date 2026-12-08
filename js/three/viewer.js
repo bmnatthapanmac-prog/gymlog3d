@@ -114,6 +114,26 @@ const PROPS = {
     g.add(box(0.8, 0.25, 0.12, M.frame, 0, 1.2, 0.8));
     return g;
   },
+  // generic pad/frame block: {size:[w,h,d], at:[x,y,z], rx, frame}
+  block(p) {
+    const [w, h, d] = p.size || [0.3, 0.06, 0.3];
+    const b = box(w, h, d, p.frame ? M.frame : M.pad);
+    if (p.rx) b.rotation.x = p.rx;
+    if (p.legs) { const g = new THREE.Group(); g.add(b); const y0 = p.at ? p.at[1] : 0; g.add(box(0.06, y0, 0.06, M.frame, 0, -y0 / 2, 0)); return g; }
+    return b;
+  },
+  wheel() {
+    const g = new THREE.Group();
+    const w = cyl(0.1, 0.06, M.plate, 'x', 24); g.add(w);
+    g.add(cyl(0.012, 0.36, M.steel, 'x', 8));
+    return g;
+  },
+  kettlebell() {
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), M.plate); b.position.y = -0.1; b.castShadow = true; g.add(b);
+    const hdl = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.011, 8, 16, Math.PI), M.steel); hdl.position.y = -0.02; g.add(hdl);
+    return g;
+  },
   rack() {
     const g = new THREE.Group();
     for (const x of [-0.62, 0.62]) {

@@ -2,6 +2,8 @@ import { S, program, currentWeek, blockOf, isDeload, nextDay, scheme, ex, weekSe
   streakWeeks, avg7, buildSession, startSession, doneToday, logBody, thDow } from '../store.js';
 import { h, icon, sheet, toast, $, $$ } from '../ui.js';
 import { ring } from '../charts.js';
+import { GROUPS } from '../../data/exercises.js';
+import { groupsOf } from './workout.js';
 import { keepAwake, unlockAudio } from '../timer.js';
 
 export function estMinutes(day, week) {
@@ -53,6 +55,7 @@ export function renderToday(root) {
           </div>
           <div class="est"><b>${mins}</b><span>นาที</span></div>
         </div>
+        <div class="guide-line"><span class="mute small">ส่วนที่ควรเล่นวันนี้</span> ${groupsOf(day.items.map((it) => it.ex)).map((k) => `<span class="chip">${GROUPS[k].th}</span>`).join('')}</div>
         <div class="daypick">${p.days.map((d) => `<button data-day="${d.id}" class="${d.id === pick ? 'on' : ''}" style="--c:${d.color}">${h(d.short)}</button>`).join('')}</div>
         <ol class="plan">
           ${day.items.map((it) => {
@@ -61,7 +64,9 @@ export function renderToday(root) {
           }).join('')}
           ${day.cardio ? `<li class="cardio"><span class="nm">${icon('flame', 'inline')} ${h(ex(day.cardio.ex).th)}</span><span class="mono">${day.cardio[block.id] || 10} นาที</span></li>` : ''}
         </ol>
-        <button class="btn big" id="start" ${S.active ? 'disabled' : ''}>${icon('play')} เริ่มซ้อม</button>
+        <p class="mute tiny plan-hint">ลำดับนี้เป็นแค่ไกด์ — ในยิมแตะท่าไหนก่อนก็ได้ เปลี่ยน/เพิ่ม/ลบท่าได้ทุกท่า</p>
+        <button class="btn big" id="start" ${S.active ? 'disabled' : ''}>${icon('play')} เริ่มซ้อมตามไกด์</button>
+        <button class="btn ghost wide" id="startFree" ${S.active ? 'disabled' : ''}>เริ่มแบบเลือกท่าเองทั้งหมด</button>
       </section>
 
       <section class="card">
@@ -97,12 +102,13 @@ export function renderToday(root) {
 
     $$('.daypick button', root).forEach((b) => (b.onclick = () => { pick = b.dataset.day; draw(); }));
     $('#start', root).onclick = () => readiness(pick);
+    $('#startFree', root).onclick = () => readiness(pick, true);
     $('#bw', root).onclick = bodySheet;
   };
   draw();
 }
 
-function readiness(dayId) {
+function readiness(dayId, free = false) {
   unlockAudio();
   const Q = [['sleep', 'นอนเมื่อคืน', ['แย่มาก', '', 'ปกติ', '', 'ดีมาก']], ['energy', 'พลังงานตอนนี้', ['หมดแรง', '', 'ปกติ', '', 'เต็มที่']], ['sore', 'ปวดเมื่อย', ['ปวดมาก', '', 'นิดหน่อย', '', 'ไม่ปวด']]];
   const v = { sleep: 3, energy: 3, sore: 3 };
@@ -127,7 +133,8 @@ function readiness(dayId) {
       }));
       upd();
       el.querySelector('#go').onclick = async () => {
-        const s = buildSession(dayId, { light: el.querySelector('#light').checked, readiness: { ...v } });
+        const opt = { light: el.querySelector('#light').checked, readiness: { ...v } };
+        const s = free ? buildSession(null, { ...opt, custom: [], guide: dayId }) : buildSession(dayId, opt);
         await startSession(s); keepAwake(true); close(); location.hash = '#/workout';
       };
     },

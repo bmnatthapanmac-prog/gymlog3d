@@ -75,7 +75,7 @@ const CAM_FRONT = { pos: [1.6, 1.4, 3.2], target: [0, 1.0, 0] };
 const CAM_BENCH = { pos: [2.5, 1.7, 1.5], target: [0, 0.6, -0.25] };
 const CAM_SEAT = { pos: [2.6, 1.5, 2.3], target: [0, 0.9, 0] };
 const CAM_CABLE = { pos: [3.3, 1.5, -0.9], target: [0, 1.05, 0.25] };
-const CAM_FLOOR = { pos: [2.6, 1.3, 1.2], target: [0, 0.3, -0.2] };
+const CAM_FLOOR = { pos: [3.1, 1.25, 0.5], target: [0, 0.3, -0.15] };
 
 const DB = [{ type: 'dumbbells' }];
 const BB = [{ type: 'barbell', attach: 'hands' }];
@@ -345,5 +345,214 @@ MOTIONS.bbRow = { ...MOTIONS.bentRow, props: BB, start: { ...MOTIONS.bentRow.sta
 MOTIONS.hammerCurl = MOTIONS.dbCurl;
 MOTIONS.smithBench = MOTIONS.benchPress;
 MOTIONS.hackSquat = MOTIONS.backSquat;
+
+// ---- fixes (v2) -------------------------------------------------------------
+MOTIONS.pallof.start.hands = pair(0.07, 1.2, 0.18, 'world', [0.8, -1, -0.2]);
+MOTIONS.pallof.end.hands = pair(0.06, 1.22, 0.56, 'world', [0.8, -1, -0.2]);
+MOTIONS.pallof.camera = { pos: [2.6, 1.5, 2.2], target: [0, 1.0, 0.1] };
+MOTIONS.plank.camera = { pos: [2.3, 1.05, 1.5], target: [0, 0.3, -0.3] };
+MOTIONS.legPress.camera = { pos: [3.4, 1.7, 1.5], target: [0, 0.65, 0.2] };
+MOTIONS.overheadTriceps.start.hands = pair(0.06, 1.94, 0.1, 'world', [0.25, 1, 0.3]);
+MOTIONS.overheadTriceps.end.hands = pair(0.07, 1.48, -0.2, 'world', [0.25, 1, 0.3]);
+MOTIONS.overheadTriceps.camera = { pos: [3.0, 1.7, 1.6], target: [0, 1.35, 0] };
+
+// ---- v2 motions (เครื่อง Jetts) ------------------------------------------------
+// kneeling: knees on the floor at z=kz, whole thigh+torso pivoted forward by `a`, shins flat behind
+const KH = 0.1;
+const kneel = (a = 0, kz = 0) => ({
+  root: { p: [0, KH + 0.5 * Math.cos(a), kz + 0.5 * Math.sin(a)], r: [a, 0, 0] },
+  legs: { L: [[0, 0, 0], [PI / 2 - a, 0, 0]], R: [[0, 0, 0], [PI / 2 - a, 0, 0]] }, footFlat: false,
+});
+const SH = seatedShoulderY();
+const seatBack = { type: 'seat', h: SEAT, back: true, upright: true };
+const floorSup = { p: [0, 0.11, 0.1], r: [-PI / 2, 0, 0] };   // supine on the floor, head toward -Z
+
+Object.assign(MOTIONS, {
+  chestPress: {
+    timing: { down: 1.0, hold: 0.2, up: 1.4, rest: 0.4 },
+    start: { root: seatRoot(), feet: seatFeet(), hands: pair(0.3, SH - 0.08, 0.1, 'world', [1, -0.7, -0.4]) },
+    end: { root: seatRoot(), feet: seatFeet(), hands: pair(0.2, SH - 0.08, 0.56, 'world', [1, -0.7, -0.4]) },
+    props: [seatBack, { type: 'barbell', attach: 'hands', short: true }, { type: 'handles' }], camera: CAM_SEAT,
+  },
+  chestPressIncline: {
+    timing: { down: 1.0, hold: 0.2, up: 1.4, rest: 0.4 },
+    start: { root: seatRoot(), feet: seatFeet(), hands: pair(0.3, SH - 0.02, 0.1, 'world', [1, -0.7, -0.4]) },
+    end: { root: seatRoot(), feet: seatFeet(), hands: pair(0.2, SH + 0.3, 0.46, 'world', [1, -0.7, -0.4]) },
+    props: [seatBack, { type: 'barbell', attach: 'hands', short: true }, { type: 'handles' }], camera: CAM_SEAT,
+  },
+  benchPressClose: {
+    ...MOTIONS.benchPress,
+    start: { root: lieRoot, feet: lieFeet, hands: pair(0.22, lieShY + 0.5, lieShZ + 0.05, 'world', [0.4, -0.8, 0.6]) },
+    end: { root: lieRoot, feet: lieFeet, hands: pair(0.22, lieShY + 0.16, lieShZ + 0.16, 'world', [0.4, -0.8, 0.6]) },
+  },
+  pushUp: {
+    timing: { down: 1.2, hold: 0.2, up: 0.9, rest: 0.5 },
+    start: { root: { p: [0, 0.5, -0.3], r: [PI / 2 - 0.34, 0, 0] }, head: [-0.15, 0, 0], footFlat: false, footPitch: 1.2,
+      feet: pair(0.1, 0.09, -1.18, 'world', [0, -1, 0]), hands: pair(0.25, 0.02, 0.18, 'world', [0.6, 0, -1]) },
+    end: { root: { p: [0, 0.27, -0.27], r: [PI / 2 - 0.1, 0, 0] }, head: [-0.2, 0, 0], footFlat: false, footPitch: 1.2,
+      feet: pair(0.1, 0.09, -1.18, 'world', [0, -1, 0]), hands: pair(0.25, 0.02, 0.18, 'world', [0.6, 0.4, -1]) },
+    props: [{ type: 'mat' }], camera: { pos: [3.0, 1.3, 1.9], target: [0, 0.3, -0.45] },
+  },
+  shrug: {
+    timing: { down: 0.8, hold: 0.8, up: 1.0, rest: 0.3 },
+    start: { root: { p: [0, SY, 0] }, feet: stance(0.13), hands: pair(0.24, 0.8, 0.06, 'world', [0.2, 0, -1]) },
+    end: { root: { p: [0, SY, 0] }, chest: [-0.06, 0, 0], head: [0.06, 0, 0], feet: stance(0.13), hands: pair(0.24, 0.9, 0.05, 'world', [0.2, 0, -1]) },
+    props: DB, camera: CAM_FRONT,
+  },
+  rearFly: {
+    timing: { down: 1.0, hold: 0.4, up: 1.4, rest: 0.3 },
+    start: { root: { p: [0, 0.9, -0.14], r: [0.95, 0, 0] }, head: [-0.5, 0, 0], feet: stance(0.14), hands: pair(0.14, 0.66, 0.24, 'world', [1, 0.2, 0]) },
+    end: { root: { p: [0, 0.9, -0.14], r: [0.95, 0, 0] }, head: [-0.5, 0, 0], feet: stance(0.14), hands: pair(0.68, 1.12, 0.18, 'world', [0.4, 1, 0]) },
+    props: DB, camera: { pos: [1.8, 1.6, 2.8], target: [0, 0.9, 0.1] },
+  },
+  skullCrusher: {
+    timing: { down: 1.3, hold: 0.2, up: 0.9, rest: 0.5 },
+    start: { root: lieRoot, feet: lieFeet, hands: pair(0.13, lieShY + 0.53, lieShZ - 0.02, 'world', [0.2, 1, 0.2]) },
+    end: { root: lieRoot, feet: lieFeet, hands: pair(0.13, lieShY + 0.2, lieShZ - 0.3, 'world', [0.2, 1, 0.5]) },
+    props: [...BB.map((b) => ({ ...b, short: true })), { type: 'bench', y: BENCH }], camera: CAM_BENCH,
+  },
+  seatedDip: {
+    timing: { down: 0.9, hold: 0.2, up: 1.3, rest: 0.4 },
+    start: { root: seatRoot(), feet: seatFeet(), hands: pair(0.3, SH - 0.2, -0.08, 'world', [0.3, 0.3, -1]) },
+    end: { root: seatRoot(), feet: seatFeet(), hands: pair(0.3, SH - 0.52, 0.02, 'world', [0.3, 0, -1]) },
+    props: [seatBack, { type: 'block', size: [0.8, 0.04, 0.04], at: [0, SH - 0.52, 0.03], frame: true }], camera: CAM_SEAT,
+  },
+  machineRow: {
+    timing: { down: 1.0, hold: 0.4, up: 1.4, rest: 0.3 },
+    start: { root: seatRoot(SEAT, -0.05, 0.12), feet: seatFeet(0.4), hands: pair(0.2, SH - 0.2, 0.68, 'world', [1, -0.3, -0.4]) },
+    end: { root: seatRoot(SEAT, -0.05, 0.12), feet: seatFeet(0.4), hands: pair(0.25, SH - 0.2, 0.18, 'world', [1, 0, -1]) },
+    props: [{ type: 'seat', h: SEAT, at: [0, 0, -0.05] }, { type: 'block', size: [0.34, 0.4, 0.08], at: [0, SH - 0.12, 0.33], legs: true }, { type: 'barbell', attach: 'hands', short: true }],
+    camera: CAM_SEAT,
+  },
+  straightArmPulldown: {
+    timing: { down: 1.0, hold: 0.3, up: 1.4, rest: 0.3 },
+    start: { root: { p: [0, SY - 0.03, 0], r: [0.3, 0, 0] }, head: [-0.2, 0, 0], feet: stance(0.14), hands: pair(0.24, 1.78, 0.52, 'world', [0.2, -1, -0.4]) },
+    end: { root: { p: [0, SY - 0.03, 0], r: [0.3, 0, 0] }, head: [-0.2, 0, 0], feet: stance(0.14), hands: pair(0.22, 0.98, 0.3, 'world', [0.2, 0, -1]) },
+    props: [{ type: 'barbell', attach: 'hands', short: true }, { type: 'cable', anchor: [0, 2.15, 0.78] }, { type: 'tower', at: [0, 0, 0.86] }], camera: CAM_CABLE,
+  },
+  deadlift: {
+    timing: { down: 1.5, hold: 0.3, up: 1.2, rest: 0.5 },
+    start: { root: { p: [0, SY - 0.01, 0] }, feet: stance(0.15), hands: pair(0.24, 0.78, 0.1, 'world', [0.2, 0, -1]) },
+    end: { root: { p: [0, 0.68, -0.2], r: [0.78, 0, 0] }, spine: [0.05, 0, 0], head: [-0.55, 0, 0], feet: stance(0.15), hands: pair(0.24, 0.24, 0.1, 'world', [0.2, 0, -1]) },
+    props: BB, camera: CAM_SIDE,
+  },
+  backExtension: {
+    timing: { down: 1.4, hold: 0.2, up: 1.1, rest: 0.5 },
+    start: { root: { p: [0, 0.98, 0], r: [0.8, 0, 0] }, footFlat: false, footPitch: 0.8, hands: pair(0.1, 0.16, 0.16, 'chest', [0.4, -1, 0]) },
+    end: { root: { p: [0, 0.98, 0], r: [0.8, 0, 0] }, spine: [0.55, 0, 0], chest: [0.35, 0, 0], head: [0.1, 0, 0], footFlat: false, footPitch: 0.8, hands: pair(0.1, 0.16, 0.16, 'chest', [0.4, -1, 0]) },
+    props: [{ type: 'block', size: [0.36, 0.07, 0.3], at: [0, 0.9, 0.12], rx: -0.78, legs: true }, { type: 'block', size: [0.4, 0.05, 0.25], at: [0, 0.28, -0.68], rx: -0.78, frame: true },
+      { type: 'block', size: [0.06, 0.06, 1.2], at: [0, 0.6, -0.3], rx: -0.78, frame: true }],
+    camera: CAM_SIDE,
+  },
+  preacherCurl: {
+    timing: { down: 0.9, hold: 0.3, up: 1.4, rest: 0.3 },
+    start: { root: seatRoot(), feet: seatFeet(), hands: pair(0.17, SH - 0.38, 0.42, 'world', [0, -0.7, 0.7]) },
+    end: { root: seatRoot(), feet: seatFeet(), hands: pair(0.16, SH + 0.02, 0.3, 'world', [0, -0.7, 0.7]) },
+    props: [{ type: 'seat', h: SEAT }, { type: 'block', size: [0.46, 0.06, 0.3], at: [0, SH - 0.27, 0.22], rx: 0.78, legs: true }, { type: 'barbell', attach: 'hands', short: true }],
+    camera: CAM_SEAT,
+  },
+  kickback: {
+    timing: { down: 0.9, hold: 0.4, up: 1.2, rest: 0.3 },
+    start: { root: { p: [0, SY - 0.05, -0.05], r: [0.45, 0, 0] }, head: [-0.3, 0, 0], footFlat: false,
+      feet: { L: { p: [0.1, A, 0.02], pole: [0.2, 0, 1] } }, legs: { R: [[0.1, 0, 0], [0.5, 0, 0]] }, hands: pair(0.2, 1.12, 0.48, 'world', [0.4, -1, 0]) },
+    end: { root: { p: [0, SY - 0.05, -0.05], r: [0.45, 0, 0] }, head: [-0.3, 0, 0], footFlat: false,
+      feet: { L: { p: [0.1, A, 0.02], pole: [0.2, 0, 1] } }, legs: { R: [[0.95, 0, 0], [0.15, 0, 0]] }, hands: pair(0.2, 1.12, 0.48, 'world', [0.4, -1, 0]) },
+    props: [{ type: 'block', size: [0.6, 0.05, 0.05], at: [0, 1.1, 0.5], frame: true, legs: true }], camera: CAM_SIDE,
+  },
+  kbSwing: {
+    timing: { down: 0.55, hold: 0.05, up: 0.55, rest: 0.05 },
+    start: { root: { p: [0, 0.86, -0.22], r: [0.95, 0, 0] }, head: [-0.6, 0, 0], feet: stance(0.2), hands: pair(0.03, 0.42, -0.02, 'world', [0.4, 0, -1]) },
+    end: { root: { p: [0, SY - 0.01, 0] }, feet: stance(0.2), hands: pair(0.03, 1.22, 0.55, 'world', [0.4, -1, 0]) },
+    props: [{ type: 'kettlebell', attach: 'hands' }], camera: CAM_SIDE,
+  },
+  nordic: {
+    timing: { down: 2.4, hold: 0.2, up: 0.9, rest: 0.6 },
+    start: { ...kneel(0), hands: pair(0.12, 0.08, 0.2, 'chest', [0.5, -1, 0]) },
+    end: { ...kneel(1.05), head: [-0.3, 0, 0], hands: pair(0.25, 0.05, 0.62, 'world', [0.5, 0, -1]) },
+    props: [{ type: 'mat' }, { type: 'block', size: [0.5, 0.06, 0.06], at: [0, 0.1, -0.47], frame: true }], camera: { pos: [3.0, 1.3, 2.1], target: [0, 0.35, 0.3] },
+  },
+  boxJump: {
+    timing: { down: 0.6, hold: 0.8, up: 0.6, rest: 0.6 },
+    start: { root: { p: [0, 0.74, -0.42], r: [0.45, 0, 0] }, head: [-0.35, 0, 0], feet: pair(0.15, A, -0.3, 'world', [0.3, 0, 1]), hands: pair(0.26, 0.62, -0.75, 'world', [0.2, 0, -1]) },
+    end: { root: { p: [0, 0.5 + SY - 0.12, 0.24], r: [0.15, 0, 0] }, feet: pair(0.15, 0.5 + A, 0.3, 'world', [0.3, 0, 1]), hands: pair(0.24, 1.25, 0.48, 'world', [0.2, -1, 0]) },
+    props: [{ type: 'box', h: 0.5, at: [0, 0, 0.32] }], camera: CAM_SIDE,
+  },
+  crunchMachine: {
+    timing: { down: 1.0, hold: 0.5, up: 1.4, rest: 0.4 },
+    start: { root: seatRoot(), feet: seatFeet(0.42), hands: pair(0.14, 0.24, 0.1, 'chest', [0.6, -1, 0]) },
+    end: { root: seatRoot(SEAT, 0, 0.12), spine: [0.42, 0, 0], chest: [0.38, 0, 0], head: [0.15, 0, 0], feet: seatFeet(0.42), hands: pair(0.14, 0.24, 0.1, 'chest', [0.6, -1, 0]) },
+    props: [seatBack, { type: 'block', size: [0.5, 0.05, 0.05], attach: 'chest', at: [0, 0.3, 0.14], frame: true }], camera: CAM_SEAT,
+  },
+  cableCrunch: {
+    timing: { down: 1.0, hold: 0.5, up: 1.4, rest: 0.4 },
+    start: { ...kneel(0.35, -0.1), hands: pair(0.08, 0.42, 0.1, 'chest', [0.6, 0, 1]) },
+    end: { ...kneel(0.5, -0.1), spine: [0.55, 0, 0], chest: [0.45, 0, 0], head: [0.2, 0, 0], hands: pair(0.08, 0.42, 0.1, 'chest', [0.6, 0, 1]) },
+    props: [{ type: 'mat' }, { type: 'cable', anchor: [0, 2.15, 0.62] }, { type: 'tower', at: [0, 0, 0.72] }], camera: { pos: [3.2, 1.3, -0.4], target: [0, 0.6, 0.2] },
+  },
+  hangingLegRaise: {
+    timing: { down: 1.1, hold: 0.3, up: 1.5, rest: 0.4 },
+    start: { root: { p: [0, 2.24 - 0.53 - TORSO, -0.02] }, footFlat: false, legs: { L: [[-0.08, 0, 0], [0.1, 0, 0]], R: [[-0.08, 0, 0], [0.1, 0, 0]] }, hands: pair(0.4, 2.24, 0, 'world', [1, -0.2, 0]) },
+    end: { root: { p: [0, 2.24 - 0.53 - TORSO + 0.05, -0.08], r: [-0.3, 0, 0] }, footFlat: false, legs: { L: [[-1.5, 0, 0], [0.15, 0, 0]], R: [[-1.5, 0, 0], [0.15, 0, 0]] }, hands: pair(0.4, 2.24, 0, 'world', [1, -0.2, 0]) },
+    props: [{ type: 'pullbar', y: 2.24 }], camera: { pos: [3.0, 1.8, 2.6], target: [0, 1.4, 0] },
+  },
+  captainsChair: {
+    timing: { down: 1.0, hold: 0.3, up: 1.4, rest: 0.4 },
+    start: { root: { p: [0, 1.12, -0.02] }, footFlat: false, legs: { L: [[-0.05, 0, 0], [0.1, 0, 0]], R: [[-0.05, 0, 0], [0.1, 0, 0]] }, hands: pair(0.27, 1.52, 0.3, 'world', [0.3, -1, -0.6]) },
+    end: { root: { p: [0, 1.14, 0], r: [-0.2, 0, 0] }, footFlat: false, legs: { L: [[-1.75, 0, 0], [1.55, 0, 0]], R: [[-1.75, 0, 0], [1.55, 0, 0]] }, hands: pair(0.27, 1.52, 0.3, 'world', [0.3, -1, -0.6]) },
+    props: [{ type: 'block', size: [0.08, 0.06, 0.42], at: [0.29, 1.47, 0.12], frame: true }, { type: 'block', size: [0.08, 0.06, 0.42], at: [-0.29, 1.47, 0.12], frame: true },
+      { type: 'block', size: [0.4, 0.6, 0.06], at: [0, 1.25, -0.16], legs: true }],
+    camera: { pos: [3.0, 1.7, 2.4], target: [0, 1.1, 0] },
+  },
+  abWheel: {
+    timing: { down: 1.5, hold: 0.3, up: 1.3, rest: 0.4 },
+    start: { ...kneel(0.75, -0.35), head: [-0.3, 0, 0], hands: pair(0.12, 0.1, 0.25, 'world', [0.3, 0, -1]) },
+    end: { ...kneel(1.32, -0.35), head: [-0.4, 0, 0], hands: pair(0.12, 0.1, 0.78, 'world', [0.3, 0, -1]) },
+    props: [{ type: 'mat' }, { type: 'wheel', attach: 'hands' }], camera: { pos: [2.6, 1.2, 1.4], target: [0, 0.35, 0.1] },
+  },
+  crunch: {
+    timing: { down: 0.9, hold: 0.4, up: 1.1, rest: 0.4 },
+    start: { root: floorSup, footFlat: true, feet: pair(0.14, A, 0.58, 'world', [0.2, 1, 0.2]), hands: pair(0.14, 0.44, 0.12, 'chest', [0.8, 0.2, 0]) },
+    end: { root: floorSup, spine: [0.25, 0, 0], chest: [0.4, 0, 0], head: [0.2, 0, 0], footFlat: true, feet: pair(0.14, A, 0.58, 'world', [0.2, 1, 0.2]), hands: pair(0.14, 0.44, 0.12, 'chest', [0.8, 0.2, 0]) },
+    props: [{ type: 'mat' }], camera: CAM_FLOOR,
+  },
+  russianTwist: {
+    timing: { down: 0.8, hold: 0.2, up: 0.8, rest: 0.2 },
+    start: { root: { p: [0, 0.13, -0.05], r: [-0.65, 0, 0] }, chest: [0, 0.55, 0], footFlat: false, feet: pair(0.12, 0.2, 0.55, 'world', [0.2, 1, 0]), hands: pair(0.04, 0.02, 0.36, 'chest', [0.6, -1, 0]) },
+    end: { root: { p: [0, 0.13, -0.05], r: [-0.65, 0, 0] }, chest: [0, -0.55, 0], footFlat: false, feet: pair(0.12, 0.2, 0.55, 'world', [0.2, 1, 0]), hands: pair(0.04, 0.02, 0.36, 'chest', [0.6, -1, 0]) },
+    props: [{ type: 'mat' }, { type: 'dumbbell', attach: 'hands' }], camera: { pos: [1.6, 1.5, 2.4], target: [0, 0.35, 0.1] },
+  },
+  sidePlank: {
+    timing: { down: 2, hold: 0.5, up: 2, rest: 0.5 },
+    start: { root: { p: [0.05, 0.42, 0], r: [0, 0, -(PI / 2 - 0.3)] }, footFlat: false, legs: { L: [[0, 0, 0], [0, 0, 0]], R: [[0, 0, 0], [0, 0, 0]] },
+      hands: { L: { p: [0.62, 0.04, 0.12], pole: [0.2, 1, 0] }, R: { p: [0.12, 0.02, 0.12], frame: 'pelvis', pole: [0, 0, -1] } } },
+    end: { root: { p: [0.05, 0.44, 0], r: [0, 0, -(PI / 2 - 0.32)] }, footFlat: false, legs: { L: [[0, 0, 0], [0, 0, 0]], R: [[0, 0, 0], [0, 0, 0]] },
+      hands: { L: { p: [0.62, 0.04, 0.12], pole: [0.2, 1, 0] }, R: { p: [0.12, 0.02, 0.12], frame: 'pelvis', pole: [0, 0, -1] } } },
+    props: [{ type: 'block', size: [1.9, 0.012, 0.7], at: [0, 0.006, 0] }], camera: { pos: [0.3, 1.2, 3.0], target: [0, 0.35, 0] },
+  },
+  hollowHold: {
+    timing: { down: 2, hold: 0.5, up: 2, rest: 0.5 },
+    start: { root: floorSup, chest: [0.3, 0, 0], head: [0.25, 0, 0], footFlat: false, legs: { L: [[-0.4, 0, 0], [0, 0, 0]], R: [[-0.4, 0, 0], [0, 0, 0]] }, hands: pair(0.12, 0.78, 0.12, 'chest', [0, 0, 1]) },
+    end: { root: floorSup, chest: [0.33, 0, 0], head: [0.25, 0, 0], footFlat: false, legs: { L: [[-0.36, 0, 0], [0, 0, 0]], R: [[-0.36, 0, 0], [0, 0, 0]] }, hands: pair(0.12, 0.78, 0.14, 'chest', [0, 0, 1]) },
+    props: [{ type: 'mat' }], camera: CAM_FLOOR,
+  },
+  rower: {
+    timing: { down: 0.8, hold: 0.15, up: 1.3, rest: 0.1 },
+    start: { root: seatRoot(0.26, 0.18, 0.35), footFlat: false, footPitch: -0.6, feet: pair(0.13, 0.2, 0.78, 'world', [0.3, 1, 0.3]), hands: pair(0.16, 0.62, 0.9, 'world', [0.4, -1, 0]) },
+    end: { root: seatRoot(0.26, -0.3, -0.25), footFlat: false, footPitch: -0.6, feet: pair(0.13, 0.2, 0.78, 'world', [0.3, 1, 0.3]), hands: pair(0.16, 0.82, 0.12, 'world', [0.4, 0, -1]) },
+    props: [{ type: 'block', size: [0.22, 0.06, 2.0], at: [0, 0.2, 0.15], frame: true }, { type: 'block', size: [0.3, 0.06, 0.3], at: [0, 0.27, -0.1] },
+      { type: 'block', size: [0.4, 0.3, 0.05], at: [0, 0.22, 0.84], rx: 0.6, frame: true }, { type: 'barbell', attach: 'hands', short: true }],
+    camera: CAM_SIDE,
+  },
+  bike: {
+    timing: { down: 0.45, hold: 0, up: 0.45, rest: 0 },
+    start: { root: { p: [0, 0.98, -0.12], r: [0.4, 0, 0] }, head: [-0.3, 0, 0], footFlat: true,
+      feet: { L: { p: [0.12, 0.52, 0.2], pole: [0, 0, 1] }, R: { p: [-0.12, 0.2, 0.04], pole: [0, 0, 1] } }, hands: pair(0.22, 1.1, 0.48, 'world', [0.6, -0.4, -1]) },
+    end: { root: { p: [0, 0.98, -0.12], r: [0.4, 0, 0] }, head: [-0.3, 0, 0], footFlat: true,
+      feet: { L: { p: [0.12, 0.2, 0.04], pole: [0, 0, 1] }, R: { p: [-0.12, 0.52, 0.2], pole: [0, 0, 1] } }, hands: pair(0.22, 1.1, 0.48, 'world', [0.6, -0.4, -1]) },
+    props: [{ type: 'block', size: [0.22, 0.06, 0.28], at: [0, 0.9, -0.14], legs: true }, { type: 'block', size: [0.5, 0.04, 0.06], at: [0, 1.08, 0.5], frame: true, legs: true },
+      { type: 'block', size: [0.1, 0.1, 1.0], at: [0, 0.05, 0.15], frame: true }],
+    camera: CAM_SIDE,
+  },
+});
 
 export const MOTION_IDS = Object.keys(MOTIONS);

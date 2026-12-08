@@ -1,4 +1,4 @@
-import { S, last7, muscleSets, xpTotals, level, levelProgress, allExercises, buildSession, startSession, saveActive, suggest, scheme, currentWeek, ex } from '../store.js';
+import { S, last7, muscleSets, xpTotals, level, levelProgress, allExercises, buildSession, startSession, saveActive, makeItem, ex } from '../store.js';
 import { MUSCLES } from '../three/rig.js';
 import { h, icon, sheet, toast, mountViewer, $, $$ } from '../ui.js';
 import { EQ_TH } from '../../data/exercises.js';
@@ -61,10 +61,7 @@ export function muscleSheet(m) {
 export async function addExercise(exId) {
   const e = ex(exId);
   if (S.active) {
-    const sch = scheme({ role: 'acc' }, currentWeek());
-    const sug = suggest(exId, sch, 0, S.active.id);
-    S.active.items.push({ ex: exId, origEx: exId, role: 'acc', ss: null, note: '', planNote: '', scheme: sch, unit: e.unit, perSide: e.perSide, suggest: sug,
-      sets: Array.from({ length: sch.sets }, () => ({ w: sug.w === 0 ? '' : sug.w, r: '', rpe: '', done: false })) });
+    S.active.items.push(makeItem(exId, { week: S.active.week, exceptId: S.active.id, light: S.active.light }));
     saveActive(true); toast(`เพิ่ม ${e.name} แล้ว`); location.hash = '#/workout';
   } else {
     const s = buildSession(null, { custom: [exId] });

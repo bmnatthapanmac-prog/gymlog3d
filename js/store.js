@@ -11,6 +11,7 @@ const DEFAULTS = {
   programId: 'lean5d', startDate: null, weekOverride: null, style: 'mannequin', sound: true,
   bodyweight: null, height: null, lastBackup: null, onboarded: false, barKg: 20,
   plates: [25, 20, 15, 10, 5, 2.5, 1.25], subs: {}, weeklyTarget: 5, stepsGoal: 9000,
+  customEx: [],   // ท่าที่ผู้ใช้สร้างเอง (v2)
 };
 
 export const S = { settings: { ...DEFAULTS }, sessions: [], body: [], active: null };
@@ -54,8 +55,49 @@ export function saveActive(now = false) {
 export const program = (id = S.settings.programId) => PROGRAMS[id] || LEAN5D;
 const customMap = () => Object.fromEntries(Object.values(PROGRAMS).flatMap((p) => (p.customExercises || []).map((e) => [e.id, { unit: 'kg', inc: 2.5, kind: 'bw', alts: [], cues: [], mistakes: [], secondary: [], ...e }])));
 let _custom = null;
-export const ex = (id) => LIB[id] || (_custom ||= customMap())[id] || { id, name: id, th: id, motion: 'stand', primary: [], secondary: [], unit: 'kg', inc: 2.5, kind: 'weight', cues: [], mistakes: [], alts: [] };
-export const allExercises = () => EXERCISES;
+const USER_DEF = { unit: 'kg', inc: 2.5, perSide: false, kind: 'weight', secondary: [], alts: [], cues: [], mistakes: [], motion: 'stand', user: true };
+export const userEx = (id) => { const u = (S.settings.customEx || []).find((x) => x.id === id); return u ? { ...USER_DEF, th: u.name, ...u } : null; };
+export const ex = (id) => LIB[id] || userEx(id) || (_custom ||= customMap())[id] || { id, name: id, th: id, motion: 'stand', primary: [], secondary: [], unit: 'kg', inc: 2.5, kind: 'weight', cues: [], mistakes: [], alts: [] };
+export const allExercises = () => [...EXERCISES, ...(S.settings.customEx || []).map((u) => userEx(u.id))];
+
+// ---------- user-created exercises (v2)
+export async function saveCustomEx(def, photo) {
+  const list = [...(S.settings.customEx || [])];
+  const id = def.id || 'u_' + Date.now().toString(36);
+  const i = list.findIndex((x) => x.id === id);
+  const v = { ...(i >= 0 ? list[i] : {}), ...def, id, hasPhoto: photo ? true : (i >= 0 ? !!list[i].hasPhoto : false), createdAt: i >= 0 ? list[i].createdAt : Date.now() };
+  if (i >= 0) list[i] = v; else list.push(v);
+  if (photo) await db.set('photo:' + id, photo);
+  await saveSettings({ customEx: list });
+  return id;
+}
+export async function deleteCustomEx(id) {
+  await db.del('photo:' + id);
+  await saveSettings({ customEx: (S.settings.customEx || []).filter((x) => x.id !== id) });
+}
+export const getPhoto = (id) => db.get('photo:' + id);
+export async function allPhotos() {
+  const out = {};
+  for (const u of S.settings.customEx || []) if (u.hasPhoto) { const p = await getPhoto(u.id); if (p) out[u.id] = p; }
+  return out;
+}
+
+// a fresh workout item for an exercise (used by add / swap)
+export function makeItem(exId, { role = 'acc', week = currentWeek(), exceptId = null, light = false } = {}) {
+  const e = ex(exId), sch = scheme({ role }, week, { light });
+  const sug = suggest(exId, sch, 0, exceptId);
+  return { ex: exId, origEx: exId, role, ss: null, note: '', planNote: '', scheme: sch, unit: e.unit, perSide: e.perSide, suggest: sug,
+    sets: Array.from({ length: sch.sets }, () => ({ w: sug.w === 0 ? '' : sug.w, r: '', rpe: '', done: false })) };
+}
+
+// change the exercise of a logged item in a finished session (e.g. a set written under the wrong machine)
+export async function retagItem(sessionId, idx, newExId) {
+  const s = S.sessions.find((x) => x.id === sessionId); if (!s || !s.items[idx]) return;
+  const e = ex(newExId), it = s.items[idx];
+  it.ex = newExId; it.unit = it.unit || e.unit; it.perSide = e.perSide; it.retagged = true;
+  for (const x of S.sessions) if (x.summary) x.summary = summarize(x);   // PR flags depend on order
+  await db.bulk('sessions', S.sessions); emit();
+}
 
 export function currentWeek() {
   const p = program();
@@ -167,7 +209,7 @@ export const doneToday = () => finished().filter((s) => s.date === today());
 // ---------- session lifecycle
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-export function buildSession(dayId, { light = false, readiness = null, date = today(), custom = null } = {}) {
+export function buildSession(dayId, { light = false, readiness = null, date = today(), custom = null, guide = null } = {}) {
   const p = program(), week = currentWeek(), day = p.days.find((d) => d.id === dayId);
   const id = uid();
   const srcItems = custom ? custom.map((exId) => ({ ex: exId, role: 'acc', start: 0 })) : day.items;
@@ -179,7 +221,8 @@ export function buildSession(dayId, { light = false, readiness = null, date = to
       sets: Array.from({ length: sch.sets }, () => ({ w: sug.w === 0 ? '' : sug.w, r: '', rpe: '', done: false })) };
   });
   const cardio = !custom && day.cardio ? { ex: day.cardio.ex, min: day.cardio[blockOf(week, p).id] || 10, note: day.cardio.note, done: false } : null;
-  return { id, date, programId: p.id, dayId: custom ? 'custom' : dayId, dayName: custom ? 'Custom' : day.name, week, block: blockOf(week, p).id,
+  const gd = guide && p.days.find((d) => d.id === guide);
+  return { id, date, programId: p.id, dayId: custom ? 'custom' : dayId, guideDayId: custom ? (gd ? gd.id : null) : dayId, dayName: custom ? (gd ? `${gd.name} · เลือกท่าเอง` : 'เลือกท่าเอง') : day.name, week, block: blockOf(week, p).id,
     deload: isDeload(week, p), light, readiness, startedAt: Date.now(), endedAt: null, items, cardio, note: '' };
 }
 
@@ -235,21 +278,29 @@ export function avg7(key, until = today()) {
 
 // ---------- backup
 export function exportData() {
-  return { app: 'gymlog3d', v: 1, exportedAt: new Date().toISOString(), settings: S.settings, sessions: S.sessions, body: S.body, active: S.active };
+  return { app: 'gymlog3d', v: 2, exportedAt: new Date().toISOString(), settings: S.settings, sessions: S.sessions, body: S.body, active: S.active };
 }
+export async function exportDataFull() { return { ...exportData(), photos: await allPhotos() }; }
 
 function mapOldName(name) {
   const n = (name || '').toLowerCase();
   const hit = EXERCISES.find((e) => n.includes(e.name.toLowerCase()) || e.name.toLowerCase().includes(n.replace(/\(.*\)/, '').trim()));
   if (hit) return hit.id;
-  const keys = [['bench', 'benchPress'], ['pull-up', 'pullUp'], ['ดึงข้อ', 'pullUp'], ['squat', 'backSquat'], ['romanian', 'rdl'], ['rdl', 'rdl'], ['row', 'seatedCableRow'], ['pulldown', 'latPulldown'], ['curl', 'bbCurl'], ['pushdown', 'ropePushdown'], ['lateral', 'lateralRaise'], ['shoulder press', 'seatedDbPress'], ['hip thrust', 'hipThrust'], ['leg press', 'legPress'], ['leg curl', 'seatedLegCurl'], ['leg extension', 'legExtension'], ['calf', 'standingCalfRaise'], ['face pull', 'facePull'], ['fly', 'cableFly'], ['pec', 'pecDeck']];
+  const keys = [['abdominal', 'abCrunchMachine'], ['crunch', 'abCrunchMachine'], ['bench', 'benchPress'], ['pull-up', 'pullUp'], ['ดึงข้อ', 'pullUp'], ['squat', 'backSquat'], ['romanian', 'rdl'], ['rdl', 'rdl'], ['row', 'seatedCableRow'], ['pulldown', 'latPulldown'], ['curl', 'bbCurl'], ['pushdown', 'ropePushdown'], ['lateral', 'lateralRaise'], ['shoulder press', 'seatedDbPress'], ['hip thrust', 'hipThrust'], ['leg press', 'legPress'], ['leg curl', 'seatedLegCurl'], ['leg extension', 'legExtension'], ['calf', 'standingCalfRaise'], ['face pull', 'facePull'], ['fly', 'cableFly'], ['pec', 'pecDeck']];
   const k = keys.find(([a]) => n.includes(a)); return k ? k[1] : null;
 }
 
 // accepts this app's export or the old Football log export
 export async function importData(data) {
   let sessions = [], body = [], settings = null, kind = 'gymlog3d';
-  if (data && data.app === 'gymlog3d') { sessions = data.sessions || []; body = data.body || []; settings = data.settings; }
+  if (data && data.app === 'gymlog3d') {
+    sessions = data.sessions || []; body = data.body || []; settings = data.settings;
+    // ท่าที่สร้างเอง + รูป: รวมเข้ากับของเดิมเสมอ (ไม่ทับ)
+    const mine = new Set((S.settings.customEx || []).map((x) => x.id));
+    const add = ((settings && settings.customEx) || []).filter((x) => !mine.has(x.id));
+    for (const [id, ph] of Object.entries(data.photos || {})) if (add.some((x) => x.id === id)) await db.set('photo:' + id, ph);
+    if (add.length) await saveSettings({ customEx: [...(S.settings.customEx || []), ...add] });
+  }
   else if (data && Array.isArray(data.sessions)) {
     kind = 'football-log';
     for (const s of data.sessions) {
@@ -274,13 +325,13 @@ export async function importData(data) {
   S.sessions.sort((a, b) => (a.date + a.startedAt < b.date + b.startedAt ? -1 : 1));
   const bodyNew = body.filter((b) => !S.body.some((x) => x.date === b.date));
   await db.bulk('body', bodyNew); S.body.push(...bodyNew); S.body.sort((a, b) => (a.date < b.date ? -1 : 1));
-  if (settings && !S.settings.onboarded) await saveSettings({ ...settings });
+  if (settings && !S.settings.onboarded) await saveSettings({ ...settings, customEx: S.settings.customEx });
   emit();
   return { kind, sessions: fresh.length, body: bodyNew.length };
 }
 
 export async function resetAll() {
-  await Promise.all([db.clear('sessions'), db.clear('body'), db.del('active'), db.del('settings')]);
+  await Promise.all([db.clear('sessions'), db.clear('body'), db.clear('kv')]);
   S.sessions = []; S.body = []; S.active = null; S.settings = { ...DEFAULTS, startDate: today() }; emit();
 }
 export { emit };

@@ -1,4 +1,5 @@
-import { S, ex, thDate, fmtW, muscleSets, xpTotals, level, levelProgress, program, deleteSession, LB } from '../store.js';
+import { S, ex, thDate, fmtW, muscleSets, xpTotals, level, levelProgress, program, deleteSession, retagItem, LB } from '../store.js';
+import { openPicker } from './picker.js';
 import { MUSCLES } from '../three/rig.js';
 import { h, icon, mountViewer, confirmBox, $ } from '../ui.js';
 import { doBackup } from '../backup.js';
@@ -43,12 +44,18 @@ export function renderSessionDetail(root, id) {
   <div class="pad">
     <div class="stats3"><div class="stat"><b>${sm.durationMin || '-'}</b><span>นาที</span></div><div class="stat"><b>${sm.sets || 0}</b><span>เซ็ต</span></div><div class="stat"><b>${((sm.volumeKg || 0) / 1000).toFixed(1)}</b><span>ตัน</span></div></div>
     ${s.readiness ? `<div class="mute small">ความพร้อม: นอน ${s.readiness.sleep}/5 · พลังงาน ${s.readiness.energy}/5 · ปวดเมื่อย ${s.readiness.sore}/5${s.light ? ' · โหมดเบา' : ''}</div>` : ''}
-    ${s.items.map((it) => { const e = ex(it.ex); return `<section class="card"><div class="row between"><a href="#/progress/ex/${e.id}"><b>${h(e.name)}</b></a><span class="mute small">${h(e.th)}</span></div>
+    <p class="mute tiny">จดผิดท่า? (เช่น เล่น Abdominal แต่จดไว้ในโน้ต) แตะ “แก้ท่า” เพื่อเปลี่ยนเป็นท่าที่ถูก — สถิติ/PR คำนวณใหม่ให้</p>
+    ${s.items.map((it, i) => { const e = ex(it.ex); return `<section class="card"><div class="row between"><a href="#/progress/ex/${e.id}"><b>${h(e.name)}</b></a><button class="btn ghost mini" data-retag="${i}">แก้ท่า</button></div><div class="mute small">${h(e.th)}${it.retagged ? ' · แก้ชื่อแล้ว' : ''}</div>
       <div class="setchips">${it.sets.map((x) => `<span class="mono">${e.kind === 'time' ? '' : fmtW(+x.w || 0) + (it.unit === 'lb' ? 'lb' : '') + '×'}${x.r}${x.rpe ? ` @${x.rpe}` : ''}</span>`).join('')}</div>
       ${it.note ? `<div class="mute small">📝 ${h(it.note)}</div>` : ''}</section>`; }).join('')}
     ${s.cardio ? `<section class="card"><b>${h(ex(s.cardio.ex).th)}</b> · ${s.cardio.min} นาที ${s.cardio.done ? '✓' : '(ไม่ได้ทำ)'}</section>` : ''}
     ${s.note ? `<section class="card"><b>โน้ต</b><p>${h(s.note)}</p></section>` : ''}
     <button class="btn ghost danger big" id="del">ลบการซ้อมนี้</button>
   </div>`;
+  root.querySelectorAll('[data-retag]').forEach((b) => b.onclick = () => {
+    const i = +b.dataset.retag, it = s.items[i];
+    openPicker({ title: `แก้ท่า: ${ex(it.ex).name}`, hint: 'เลือกท่าที่เล่นจริง — เซ็ต/น้ำหนักเดิมไม่เปลี่ยน แค่ย้ายไปนับเป็นท่าใหม่', current: it.ex, exclude: [it.ex],
+      onPick: async (nid) => { await retagItem(s.id, i, nid); renderSessionDetail(root, id); } });
+  });
   $('#del', root).onclick = async () => { if (await confirmBox('ลบการซ้อมนี้?', 'ลบแล้วกู้คืนไม่ได้ (ยกเว้นมีไฟล์สำรอง)', 'ลบ', true)) { await deleteSession(s.id); location.hash = '#/progress'; } };
 }

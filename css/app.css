@@ -220,3 +220,25 @@ table.sets { width: 100%; border-collapse: separate; border-spacing: 0 6px; marg
 .logo { width: 76px; height: 76px; border-radius: 24px; display: grid; place-items: center; background: linear-gradient(135deg, var(--acc), #ff3b30); color: #fff; margin: 14px 0 6px; } .logo .ic { width: 42px; height: 42px; }
 
 @media (min-width: 700px) { .v3host { height: 300px; } .v3host.tall { border-radius: 18px; margin: 0 16px; } }
+
+/* ---- v2: flexible session, picker, body map ---- */
+.sheet.tall { min-height: 80vh; }
+.pk-list { margin: 4px -6px 0; }
+.pk-group { position: sticky; top: -8px; z-index: 1; background: var(--bg2); font-size: 12px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; padding: 12px 8px 6px; }
+.pk-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 8px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; }
+.pk-row:active { background: var(--card2); }
+.pk-row .grow { min-width: 0; } .pk-row b { font-size: 14.5px; } .pk-row .mute.small { display: block; }
+.mtag.mine { background: rgba(52, 199, 89, .18); color: #7be495; font-weight: 600; }
+.guide { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+.guide-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 2px; }
+.chip.ok { background: rgba(52, 199, 89, .18); border-color: var(--good); color: #7be495; }
+.chip.dim { opacity: .55; }
+.plan-hint { margin: 6px 0 2px; }
+.bm-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0; }
+.bodymap { display: block; max-width: 100%; height: auto; }
+.bodyicon { flex: none; display: block; }
+.ex-photo img, .cx-pv img { display: block; max-height: 128px; max-width: 140px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); }
+.cx-pv img { max-height: 64px; }
+.danger-t { color: var(--bad) !important; }
+.btn.wide { width: 100%; margin: 4px 0; }
+.eq-plate { color: #ffd60a; } .eq-kettlebell { color: #ff9f0a; }

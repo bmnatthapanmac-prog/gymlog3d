@@ -114,25 +114,132 @@ export const EXERCISES = [
   E('seatedCalfRaise', { name: 'Seated Calf Raise', th: 'เขย่งน่องนั่ง', motion: 'seatedCalfRaise', eq: 'machine', inc: 2.5, primary: ['calves'],
     cues: ['เน้นน่องชั้นใน (soleus)', 'ค้างล่าง 1 วินาที'], mistakes: ['ช่วงสั้น'], alts: ['standingCalfRaise'] }),
   E('adductorMachine', { name: 'Hip Adduction Machine', th: 'เครื่องหนีบขา', motion: 'adductor', eq: 'machine', unit: 'lb', inc: 5, primary: ['adductors'],
-    cues: ['หนีบเข้าแล้วค้าง 1 วินาที', 'ปล่อยออกช้า'], mistakes: ['ปล่อยกระแทก'], alts: ['gobletSquat'] }),
+    cues: ['หนีบเข้าแล้วค้าง 1 วินาที', 'ปล่อยออกช้า'], mistakes: ['ปล่อยกระแทก'], alts: ['copenhagenPlank'] }),
   E('abductorMachine', { name: 'Hip Abduction Machine', th: 'เครื่องถ่างขา', motion: 'abductor', eq: 'machine', unit: 'lb', inc: 5, primary: ['abductors', 'glutes'],
-    cues: ['เอนตัวไปข้างหน้าเล็กน้อย = ก้นทำงานมากขึ้น'], mistakes: ['เด้งเร็ว'], alts: [] }),
+    cues: ['เอนตัวไปข้างหน้าเล็กน้อย = ก้นทำงานมากขึ้น'], mistakes: ['เด้งเร็ว'], alts: ['gluteKickback'] }),
 
   // ---------------- core
   E('plank', { name: 'Plank', th: 'แพลงก์', motion: 'plank', eq: 'bodyweight', kind: 'time', primary: ['abs'], secondary: ['obliques', 'frontDelts'],
-    cues: ['บีบก้น เกร็งท้องเหมือนจะโดนต่อย', 'ลำตัวตรงเป็นเส้นเดียว'], mistakes: ['สะโพกตก', 'ก้นโด่ง'], alts: ['deadBug'] }),
+    cues: ['บีบก้น เกร็งท้องเหมือนจะโดนต่อย', 'ลำตัวตรงเป็นเส้นเดียว'], mistakes: ['สะโพกตก', 'ก้นโด่ง'], alts: ['deadBug', 'sidePlank', 'abWheel'] }),
   E('deadBug', { name: 'Dead Bug', th: 'เดดบัก', motion: 'deadBug', eq: 'bodyweight', kind: 'bw', primary: ['abs'], secondary: ['obliques'],
-    cues: ['หลังล่างกดพื้นตลอด', 'เหยียดแขนกับขาตรงข้ามช้าๆ', 'หายใจออกตอนเหยียด'], mistakes: ['หลังแอ่นลอย'], alts: ['plank'] }),
+    cues: ['หลังล่างกดพื้นตลอด', 'เหยียดแขนกับขาตรงข้ามช้าๆ', 'หายใจออกตอนเหยียด'], mistakes: ['หลังแอ่นลอย'], alts: ['plank', 'hollowHold'] }),
   E('pallofPress', { name: 'Pallof Press', th: 'พาลอฟเพรส', motion: 'pallof', eq: 'cable', unit: 'lb', inc: 5, primary: ['obliques', 'abs'],
-    cues: ['ยืนตะแคงเครื่อง ดันมือออกตรงๆ ค้าง 2 วินาที', 'ไม่ให้ลำตัวบิดตามสาย'], mistakes: ['ยืนใกล้เครื่องเกินจนไม่มีแรงต้าน'], alts: ['plank'] }),
+    cues: ['ยืนตะแคงเครื่อง ดันมือออกตรงๆ ค้าง 2 วินาที', 'ไม่ให้ลำตัวบิดตามสาย'], mistakes: ['ยืนใกล้เครื่องเกินจนไม่มีแรงต้าน'], alts: ['sidePlank', 'rotaryTorso'] }),
 
   // ---------------- cardio
   E('inclineWalk', { name: 'Incline Treadmill Walk', th: 'เดินชันลู่วิ่ง', motion: 'walk', eq: 'cardio', kind: 'cardio', primary: ['calves', 'glutes'], secondary: ['hamstrings', 'quads'],
     cues: ['ชัน 8–12% ความเร็ว 5–6 กม./ชม.', 'ไม่จับราว — ถ้าต้องจับแปลว่าเร็ว/ชันเกิน', 'Zone 2 = ยังพูดเป็นประโยคได้'], mistakes: ['จับราวเอนหลัง'], alts: ['bike'] }),
-  E('bike', { name: 'Stationary Bike', th: 'ปั่นจักรยาน', motion: 'walk', eq: 'cardio', kind: 'cardio', primary: ['quads'], secondary: ['calves', 'glutes'],
+  E('bike', { name: 'Stationary Bike', th: 'ปั่นจักรยาน', motion: 'bike', eq: 'cardio', kind: 'cardio', primary: ['quads'], secondary: ['calves', 'glutes'],
     cues: ['Interval: หนัก 30 วิ / เบา 60 วิ', 'Zone 2: รอบขา ~80–90 rpm สบายๆ'], mistakes: ['เบาะต่ำเกิน เข่าเจ็บ'], alts: ['inclineWalk'] }),
   E('stairmaster', { name: 'Stairmaster', th: 'เครื่องขึ้นบันได', motion: 'stepUp', eq: 'cardio', kind: 'cardio', primary: ['glutes', 'quads'], secondary: ['calves'],
     cues: ['ยืนตรง ไม่โหนราว', 'ก้าวเต็มขั้น'], mistakes: ['พิงราวรับน้ำหนัก'], alts: ['inclineWalk'] }),
+
+  // =====================================================================
+  // v2 — เครื่องมาตรฐานในยิม Jetts (stack = lb · plate-loaded = kg ต่อข้าง)
+  // =====================================================================
+  // ---------------- chest
+  E('chestPressMachine', { name: 'Chest Press Machine', th: 'เครื่องดันอก', motion: 'chestPress', eq: 'machine', unit: 'lb', inc: 5, primary: ['chest'], secondary: ['frontDelts', 'triceps'],
+    cues: ['ปรับเบาะให้ด้ามจับอยู่ระดับอกกลาง', 'หลังแนบพนัก บีบสะบัก', 'ดันออกจนแขนเกือบตรง ไม่ล็อกศอก'], mistakes: ['เบาะต่ำเกิน ไหล่รับแทนอก', 'ไหล่ห่อตอนดัน'], alts: ['dbBench', 'isoChestPress', 'benchPress'] }),
+  E('inclineChestPressMachine', { name: 'Incline Chest Press Machine', th: 'เครื่องดันอกบน', motion: 'chestPressIncline', eq: 'machine', unit: 'lb', inc: 5, primary: ['chest', 'frontDelts'], secondary: ['triceps'],
+    cues: ['ดันขึ้นเฉียงไปข้างหน้า', 'อกยืดขึ้น ไม่ห่อไหล่'], mistakes: ['ยกก้นจากเบาะ'], alts: ['inclineDbPress', 'smithIncline'] }),
+  E('isoChestPress', { name: 'Iso-lateral Chest Press (Plate)', th: 'เครื่องดันอกใส่แผ่น', motion: 'chestPress', eq: 'plate', perSide: true, inc: 5, primary: ['chest'], secondary: ['frontDelts', 'triceps'],
+    cues: ['แยกข้างได้ — ข้างอ่อนทำก่อน', 'ช่วงลงคุมช้า 2 วินาที'], mistakes: ['ใส่แผ่นไม่เท่ากันสองข้าง'], alts: ['chestPressMachine', 'dbBench'] }),
+  E('smithIncline', { name: 'Smith Incline Press', th: 'อินไคลน์สมิธ', motion: 'inclinePress', eq: 'machine', primary: ['chest', 'frontDelts'], secondary: ['triceps'],
+    cues: ['ม้านั่ง 30° บาร์ลงที่อกบน (ใต้ไหปลาร้า)'], mistakes: ['บาร์ลงคอ'], alts: ['inclineDbPress', 'inclineChestPressMachine'] }),
+  E('lowCableFly', { name: 'Low-to-High Cable Fly', th: 'เคเบิลฟลายล่างขึ้นบน', motion: 'fly', eq: 'cable', unit: 'lb', inc: 5, primary: ['chest'], secondary: ['frontDelts'],
+    cues: ['รอกต่ำ กวาดมือขึ้นมาบรรจบระดับคาง', 'เน้นอกบน'], mistakes: ['ดึงด้วยไหล่'], alts: ['cableFly', 'pecDeck'] }),
+  E('pushUp', { name: 'Push-up', th: 'วิดพื้น', motion: 'pushUp', eq: 'bodyweight', kind: 'bw', primary: ['chest', 'triceps'], secondary: ['frontDelts', 'abs'],
+    cues: ['ลำตัวตรงเป็นเส้นเดียว เกร็งก้น', 'ศอกทำมุม ~45° กับลำตัว', 'อกเกือบแตะพื้น'], mistakes: ['สะโพกตก', 'ลงครึ่งทาง'], alts: ['dbBench', 'chestPressMachine'] }),
+  E('closeGripBench', { name: 'Close-grip Bench Press', th: 'เบนช์จับแคบ', motion: 'benchPressClose', eq: 'barbell', primary: ['triceps', 'chest'], secondary: ['frontDelts'],
+    cues: ['จับกว้างช่วงไหล่ ศอกชิดลำตัว', 'บาร์ลงอกล่าง'], mistakes: ['จับแคบเกินจนข้อมือเจ็บ'], alts: ['dip', 'ropePushdown'] }),
+
+  // ---------------- shoulders / traps
+  E('dbShrug', { name: 'Dumbbell Shrug', th: 'ยักไหล่ดัมเบล', motion: 'shrug', eq: 'dumbbell', perSide: true, inc: 2, primary: ['traps'], secondary: ['forearms'],
+    cues: ['ยักไหล่ขึ้นหาหูตรงๆ ค้าง 1 วินาที', 'ไม่หมุนไหล่'], mistakes: ['งอศอกช่วยดึง'], alts: ['facePull'] }),
+  E('rearDeltFly', { name: 'Bent-over Rear Delt Fly', th: 'กางแขนไหล่หลัง (ก้ม)', motion: 'rearFly', eq: 'dumbbell', perSide: true, inc: 1, primary: ['rearDelts'], secondary: ['upperBack'],
+    cues: ['ก้มลำตัวเกือบขนานพื้น หลังตรง', 'กางแขนออกข้าง นำด้วยศอก'], mistakes: ['บีบสะบักแรงจนหลังกลางทำแทน'], alts: ['reversePecDeck', 'facePull'] }),
+  E('cableYRaise', { name: 'Cable Y-Raise', th: 'เคเบิลยกตัว Y', motion: 'lateralRaise', eq: 'cable', unit: 'lb', inc: 2.5, primary: ['sideDelts'], secondary: ['traps', 'rearDelts'],
+    cues: ['ยกเฉียงขึ้นเป็นตัว Y', 'น้ำหนักเบา คุมช้า'], mistakes: ['ยักบ่า'], alts: ['lateralRaise', 'cableLateralRaise'] }),
+
+  // ---------------- triceps
+  E('straightBarPushdown', { name: 'Straight-bar Pushdown', th: 'เคเบิลกดบาร์ตรง', motion: 'pushdown', eq: 'cable', unit: 'lb', inc: 5, primary: ['triceps'],
+    cues: ['ศอกแนบลำตัว', 'กดจนแขนตรง'], mistakes: ['ไหล่ห่อดันลง'], alts: ['ropePushdown'] }),
+  E('skullCrusher', { name: 'EZ-bar Skull Crusher', th: 'สกัลครัชเชอร์', motion: 'skullCrusher', eq: 'barbell', primary: ['triceps'],
+    cues: ['ต้นแขนเอียงไปทางหัวเล็กน้อย นิ่งตลอด', 'ลดบาร์ไปหลังหน้าผาก'], mistakes: ['ศอกบานออก', 'ต้นแขนแกว่ง'], alts: ['overheadCableExt', 'tricepsMachine'] }),
+  E('tricepsMachine', { name: 'Seated Dip / Triceps Machine', th: 'เครื่องดิปนั่ง', motion: 'seatedDip', eq: 'machine', unit: 'lb', inc: 5, primary: ['triceps'], secondary: ['chest', 'frontDelts'],
+    cues: ['นั่งหลังตรง กดด้ามลงจนแขนตรง', 'ศอกชี้ไปข้างหลัง ไม่กาง'], mistakes: ['ยกก้นจากเบาะ'], alts: ['dip', 'ropePushdown'] }),
+  E('assistedDip', { name: 'Assisted Dip', th: 'ดิปเครื่องช่วย', motion: 'dip', eq: 'machine', unit: 'lb', inc: 5, primary: ['chest', 'triceps'], secondary: ['frontDelts'],
+    cues: ['ตัวเลขยิ่งน้อย = ยิ่งหนัก', 'ลงจนต้นแขนขนานพื้น'], mistakes: ['ลงลึกเกินจนไหล่หน้าตึง'], alts: ['dip', 'tricepsMachine'] }),
+
+  // ---------------- back
+  E('isoRow', { name: 'Iso-lateral Row (Plate)', th: 'เครื่องโรว์ใส่แผ่น', motion: 'machineRow', eq: 'plate', perSide: true, inc: 5, primary: ['upperBack', 'lats'], secondary: ['biceps', 'rearDelts'],
+    cues: ['อกแนบเบาะ ดึงศอกไปข้างหลัง', 'บีบสะบักค้าง 1 วินาที'], mistakes: ['อกลอยจากเบาะ'], alts: ['chestSupportedRow', 'seatedCableRow'] }),
+  E('highRow', { name: 'Iso-lateral High Row (Plate)', th: 'เครื่องดึงสูงใส่แผ่น', motion: 'latPulldown', eq: 'plate', perSide: true, inc: 5, primary: ['lats', 'upperBack'], secondary: ['biceps', 'rearDelts'],
+    cues: ['ดึงด้ามลงเฉียงมาที่ซี่โครง', 'กดไหล่ลงก่อนงอแขน'], mistakes: ['ยักไหล่'], alts: ['latPulldown', 'pullUp'] }),
+  E('singleArmCableRow', { name: 'Single-arm Cable Row', th: 'เคเบิลโรว์แขนเดียว', motion: 'cableRow', eq: 'cable', unit: 'lb', inc: 5, primary: ['lats', 'upperBack'], secondary: ['biceps', 'rearDelts'],
+    cues: ['ดึงศอกไปทางสะโพก', 'ยืดไปข้างหน้าให้ปีกยืดเต็ม'], mistakes: ['บิดลำตัวมากเกินไป'], alts: ['dbRow', 'seatedCableRow'] }),
+  E('straightArmPulldown', { name: 'Straight-arm Pulldown', th: 'กดแขนตรงเคเบิล', motion: 'straightArmPulldown', eq: 'cable', unit: 'lb', inc: 5, primary: ['lats'], secondary: ['triceps', 'abs'],
+    cues: ['แขนเกือบตรง กดบาร์ลงมาที่ต้นขา', 'ก้มตัวเล็กน้อย หลังตรง'], mistakes: ['งอศอกจนกลายเป็นท่ากดหลังแขน'], alts: ['latPulldown'] }),
+  E('deadlift', { name: 'Conventional Deadlift', th: 'เดดลิฟต์', motion: 'deadlift', eq: 'barbell', inc: 5, primary: ['glutes', 'hamstrings', 'lowerBack'], secondary: ['quads', 'upperBack', 'traps', 'forearms'],
+    cues: ['บาร์อยู่กลางเท้า หน้าแข้งเกือบแตะบาร์', 'ดึงลมเข้าท้อง เกร็งก่อนดึงทุกครั้ง', 'ดันพื้นออกไป บาร์รูดขาตลอด'], mistakes: ['หลังงอ', 'สะโพกขึ้นก่อนบาร์', 'แอ่นหลังตอนบนสุด'], alts: ['trapBarDeadlift', 'rdl'] }),
+  E('trapBarDeadlift', { name: 'Trap-bar Deadlift', th: 'เดดลิฟต์บาร์หกเหลี่ยม', motion: 'deadlift', eq: 'barbell', inc: 5, primary: ['quads', 'glutes'], secondary: ['hamstrings', 'lowerBack', 'traps', 'forearms'],
+    cues: ['ยืนกลางบาร์ จับด้ามข้าง', 'ดันขึ้นเหมือนกึ่งสควอท — ปลอดภัยต่อหลังกว่าบาร์ตรง'], mistakes: ['หลังงอ'], alts: ['deadlift', 'legPress'] }),
+  E('backExtension', { name: '45° Back Extension', th: 'แบ็กเอ็กซ์เทนชัน', motion: 'backExtension', eq: 'bodyweight', kind: 'bw', primary: ['lowerBack', 'glutes'], secondary: ['hamstrings'],
+    cues: ['เบาะอยู่ใต้กระดูกสะโพก', 'พับที่สะโพก ขึ้นมาแค่ลำตัวตรงกับขา', 'กอดแผ่นน้ำหนักที่อกถ้าง่ายไป'], mistakes: ['แอ่นหลังเกินแนวขา'], alts: ['rdl', 'hipThrust'] }),
+
+  // ---------------- biceps
+  E('preacherCurl', { name: 'Preacher Curl Machine', th: 'เครื่องเคิร์ลวางแขน', motion: 'preacherCurl', eq: 'machine', unit: 'lb', inc: 5, primary: ['biceps'], secondary: ['forearms'],
+    cues: ['รักแร้ชิดขอบเบาะ ต้นแขนแนบ', 'ลงจนแขนเกือบตรง ไม่ปล่อยตก'], mistakes: ['ยกก้นจากเบาะช่วย'], alts: ['ezCurl', 'cableCurl'] }),
+  E('ropeHammerCurl', { name: 'Cable Rope Hammer Curl', th: 'แฮมเมอร์เคิร์ลเชือก', motion: 'curl', eq: 'cable', unit: 'lb', inc: 5, primary: ['biceps', 'forearms'],
+    cues: ['ฝ่ามือหันเข้าหากัน ศอกนิ่ง'], mistakes: ['โยกตัว'], alts: ['hammerCurl'] }),
+
+  // ---------------- legs
+  E('smithSquat', { name: 'Smith Machine Squat', th: 'สควอทสมิธ', motion: 'backSquat', eq: 'machine', primary: ['quads', 'glutes'], secondary: ['adductors', 'hamstrings'],
+    cues: ['เท้าไปข้างหน้าบาร์เล็กน้อย', 'ลงจนต้นขาขนานพื้น'], mistakes: ['เท้าอยู่ใต้บาร์พอดีจนเข่ารับแรงเกิน'], alts: ['backSquat', 'hackSquat'] }),
+  E('singleLegPress', { name: 'Single-leg Leg Press', th: 'เลกเพรสขาเดียว', motion: 'legPress', eq: 'machine', inc: 5, primary: ['quads', 'glutes'], secondary: ['adductors'],
+    cues: ['ทำทีละข้าง แก้ขาไม่เท่ากัน', 'น้ำหนักประมาณ 40% ของสองขา'], mistakes: ['ก้นลอย'], alts: ['bulgarianSplitSquat', 'legPress'] }),
+  E('standingCalfMachine', { name: 'Standing Calf Raise Machine', th: 'เครื่องเขย่งน่องยืน', motion: 'calfRaise', eq: 'machine', unit: 'lb', inc: 10, primary: ['calves'],
+    cues: ['ไหล่ใต้แผ่นรอง ลงให้ส้นต่ำสุด', 'ขึ้นสุดค้าง 1 วินาที'], mistakes: ['งอเข่าช่วยเด้ง'], alts: ['standingCalfRaise', 'seatedCalfRaise'] }),
+  E('gluteKickback', { name: 'Glute Kickback (Machine/Cable)', th: 'เตะขาหลังบริหารก้น', motion: 'kickback', eq: 'machine', unit: 'lb', inc: 5, primary: ['glutes'], secondary: ['hamstrings'],
+    cues: ['เตะขาไปข้างหลังด้วยก้น ไม่ใช่หลัง', 'บีบก้นค้างที่จุดสุด'], mistakes: ['แอ่นหลังล่าง'], alts: ['hipThrust', 'abductorMachine'] }),
+  E('cablePullThrough', { name: 'Cable Pull-through', th: 'เคเบิลพูลทรู', motion: 'rdl', eq: 'cable', unit: 'lb', inc: 5, primary: ['glutes', 'hamstrings'], secondary: ['lowerBack'],
+    cues: ['หันหลังให้รอกต่ำ เชือกลอดหว่างขา', 'พับสะโพก แล้วดันสะโพกไปข้างหน้า'], mistakes: ['ดึงด้วยแขน'], alts: ['rdl', 'kbSwing'] }),
+  E('kbSwing', { name: 'Kettlebell Swing', th: 'เคตเทิลเบลสวิง', motion: 'kbSwing', eq: 'kettlebell', inc: 4, primary: ['glutes', 'hamstrings'], secondary: ['lowerBack', 'abs', 'forearms'],
+    cues: ['พับสะโพก ไม่ใช่สควอท', 'ดีดสะโพกส่งลูกขึ้นระดับอก — แขนแค่จับ', 'บีบก้นตอนยืนสุด'], mistakes: ['ใช้แขนยก', 'หลังงอตอนลง'], alts: ['cablePullThrough', 'rdl'] }),
+  E('nordicCurl', { name: 'Nordic Hamstring Curl', th: 'นอร์ดิกเคิร์ล', motion: 'nordic', eq: 'bodyweight', kind: 'bw', primary: ['hamstrings'], secondary: ['glutes'],
+    cues: ['ล็อกข้อเท้าใต้บาร์/เพื่อนกด', 'ปล่อยตัวลงช้าที่สุด ลำตัวตรงกับต้นขา', 'ใช้มือรับพื้นแล้วดันกลับ'], mistakes: ['พับสะโพกหนี'], alts: ['seatedLegCurl', 'lyingLegCurl'] }),
+  E('boxJump', { name: 'Box Jump', th: 'กระโดดขึ้นกล่อง', motion: 'boxJump', eq: 'bodyweight', kind: 'bw', primary: ['quads', 'glutes'], secondary: ['calves', 'hamstrings'],
+    cues: ['ลงเบาค้างนิ่ง 2 วินาที เข่าตามปลายเท้า', 'ก้าวลงจากกล่อง ไม่กระโดดลง'], mistakes: ['ลงเสียงดัง เข่าหุบ'], alts: ['stepUp'] }),
+
+  // ---------------- core
+  E('abCrunchMachine', { name: 'Abdominal Crunch Machine', th: 'เครื่องครันช์หน้าท้อง (Abdominal)', motion: 'crunchMachine', eq: 'machine', unit: 'lb', inc: 5, primary: ['abs'], secondary: ['obliques'],
+    cues: ['ม้วนลำตัวลง ซี่โครงเข้าหาสะโพก', 'หายใจออกสุดตอนครันช์ ค้าง 1 วินาที', 'ปล่อยกลับช้า'], mistakes: ['ใช้แขนดึง', 'พับที่สะโพกแทนการม้วนท้อง'], alts: ['cableCrunch', 'hangingLegRaise'] }),
+  E('cableCrunch', { name: 'Kneeling Cable Crunch', th: 'เคเบิลครันช์คุกเข่า', motion: 'cableCrunch', eq: 'cable', unit: 'lb', inc: 5, primary: ['abs'], secondary: ['obliques'],
+    cues: ['คุกเข่า เชือกข้างหัว', 'ม้วนศอกลงหาเข่า สะโพกนิ่ง'], mistakes: ['นั่งลงบนส้นเท้าแทนการม้วน'], alts: ['abCrunchMachine'] }),
+  E('hangingLegRaise', { name: 'Hanging Leg Raise', th: 'ห้อยยกขา', motion: 'hangingLegRaise', eq: 'bodyweight', kind: 'bw', primary: ['abs'], secondary: ['obliques', 'forearms'],
+    cues: ['ม้วนก้นขึ้น ไม่ใช่แค่ยกขา', 'ไม่เหวี่ยงตัว'], mistakes: ['แกว่งตัวส่ง'], alts: ['captainsChair', 'abCrunchMachine'] }),
+  E('captainsChair', { name: "Captain's Chair Knee Raise", th: 'ยกเข่าเก้าอี้กัปตัน', motion: 'captainsChair', eq: 'machine', kind: 'bw', primary: ['abs'], secondary: ['obliques'],
+    cues: ['หลังแนบพนัก ยกเข่าขึ้นหาอก', 'ม้วนสะโพกขึ้นตอนบน'], mistakes: ['เหวี่ยงขาลง'], alts: ['hangingLegRaise'] }),
+  E('abWheel', { name: 'Ab Wheel Rollout', th: 'ล้อกลิ้งหน้าท้อง', motion: 'abWheel', eq: 'bodyweight', kind: 'bw', primary: ['abs'], secondary: ['lats', 'obliques'],
+    cues: ['เกร็งก้น หลังไม่แอ่น', 'กลิ้งออกเท่าที่คุมได้'], mistakes: ['หลังแอ่นยวบ'], alts: ['plank'] }),
+  E('crunch', { name: 'Crunch', th: 'ครันช์พื้น', motion: 'crunch', eq: 'bodyweight', kind: 'bw', primary: ['abs'],
+    cues: ['ยกแค่สะบักพ้นพื้น', 'หายใจออกตอนขึ้น'], mistakes: ['ดึงคอ'], alts: ['abCrunchMachine'] }),
+  E('russianTwist', { name: 'Russian Twist', th: 'รัสเซียนทวิสต์', motion: 'russianTwist', eq: 'bodyweight', kind: 'bw', primary: ['obliques'], secondary: ['abs'],
+    cues: ['เอนหลัง 45° หลังตรง', 'หมุนไหล่ ไม่ใช่แค่แกว่งมือ'], mistakes: ['หลังค่อม'], alts: ['pallofPress', 'rotaryTorso'] }),
+  E('rotaryTorso', { name: 'Rotary Torso Machine', th: 'เครื่องบิดลำตัว', motion: 'russianTwist', eq: 'machine', unit: 'lb', inc: 5, primary: ['obliques'], secondary: ['abs'],
+    cues: ['หมุนช้า คุมทั้งไปและกลับ', 'น้ำหนักเบาพอ'], mistakes: ['เหวี่ยง'], alts: ['pallofPress', 'russianTwist'] }),
+  E('sidePlank', { name: 'Side Plank', th: 'ไซด์แพลงก์', motion: 'sidePlank', eq: 'bodyweight', kind: 'time', primary: ['obliques'], secondary: ['abs', 'abductors'],
+    cues: ['ศอกใต้ไหล่ ลำตัวตรง', 'ดันสะโพกขึ้น ไม่ให้ตก'], mistakes: ['สะโพกตก'], alts: ['plank', 'pallofPress'] }),
+  E('copenhagenPlank', { name: 'Copenhagen Plank', th: 'โคเปนเฮเกนแพลงก์', motion: 'sidePlank', eq: 'bodyweight', kind: 'time', primary: ['adductors', 'obliques'], secondary: ['abs'],
+    cues: ['ขาบนพาดม้านั่ง (เริ่มจากวางเข่า)', 'ยกสะโพกให้ลำตัวตรง'], mistakes: ['จี๊ดที่ขาหนีบ = หยุด'], alts: ['adductorMachine', 'sidePlank'] }),
+  E('hollowHold', { name: 'Hollow Hold', th: 'ฮอลโลว์โฮลด์', motion: 'hollowHold', eq: 'bodyweight', kind: 'time', primary: ['abs'], secondary: ['obliques'],
+    cues: ['หลังล่างกดพื้นตลอด', 'ยิ่งเหยียดแขนขา ยิ่งยาก'], mistakes: ['หลังลอย'], alts: ['deadBug', 'plank'] }),
+
+  // ---------------- cardio
+  E('rower', { name: 'Rowing Machine', th: 'เครื่องกรรเชียง', motion: 'rower', eq: 'cardio', kind: 'cardio', primary: ['upperBack', 'quads'], secondary: ['lats', 'glutes', 'hamstrings'],
+    cues: ['ขา → ลำตัว → แขน แล้วกลับลำดับเดิม', 'แรงหลักมาจากขา 60%'], mistakes: ['ดึงแขนก่อนถีบขา'], alts: ['bike'] }),
+  E('elliptical', { name: 'Elliptical', th: 'เครื่องเดินวงรี', motion: 'walk', eq: 'cardio', kind: 'cardio', primary: ['quads', 'glutes'], secondary: ['calves'],
+    cues: ['แรงกระแทกต่ำ เหมาะวันฟื้นตัว'], mistakes: ['พิงราว'], alts: ['bike', 'inclineWalk'] }),
 ];
 
 export const EX = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
@@ -146,4 +253,4 @@ export const GROUPS = {
   legs: { th: 'ขา', muscles: ['quads', 'hamstrings', 'glutes', 'adductors', 'abductors', 'calves'] },
   core: { th: 'แกนกลาง', muscles: ['abs', 'obliques'] },
 };
-export const EQ_TH = { barbell: 'บาร์เบล', dumbbell: 'ดัมเบล', machine: 'เครื่อง', cable: 'เคเบิล', bodyweight: 'น้ำหนักตัว', cardio: 'คาร์ดิโอ' };
+export const EQ_TH = { barbell: 'บาร์เบล', dumbbell: 'ดัมเบล', machine: 'เครื่อง', plate: 'เครื่องใส่แผ่น', cable: 'เคเบิล', kettlebell: 'เคตเทิลเบล', bodyweight: 'น้ำหนักตัว', cardio: 'คาร์ดิโอ' };
